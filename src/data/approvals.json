@@ -1,5 +1,21 @@
 [
  {
+  "slug": "haftarat-vayesheb-2026-what-do-you-see",
+  "parasha": "Haftarat Vayesheb 2026",
+  "title": "What Do You See?",
+  "items": [
+   {
+    "id": "haftara:haftarat-vayesheb-2026-what-do-you-see:reader",
+    "kind": "reader",
+    "title": "Vayesheb: What Do You See?",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayesheb-2026-what-do-you-see/parasha-reader-en.pdf?v=1796041311",
+    "google_doc": "https://docs.google.com/document/d/19qT_SnpuD-5u2eW-708IhZcYdgTZbaQg1KkyAXeLlvQ/edit?usp=sharing",
+    "pages": 2,
+    "note": "Shabbat Hanuka haftara (Zechariah 2:14–4:7). Written from Rabbi Dweck's 5777 essay 'Norman Rockwell, The Kohen Gadol and Hanuka', not an audio shiur. Quote is the Emerson line from his essay; Reading (Deborah Solomon, American Mirror) was chosen by us. No new shiur this week, so the Summary links to the series playlists."
+   }
+  ]
+ },
+ {
   "slug": "haftarat-vayishlah-2026-who-is-israel-s-twin",
   "parasha": "Haftarat Vayishlah 2026",
   "title": "Who is Israel's Twin?",
