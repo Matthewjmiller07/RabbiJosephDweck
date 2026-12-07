@@ -8,7 +8,7 @@
     "id": "haftara:haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple:full",
     "kind": "full",
     "title": "Haftarat Hanuka II (Mikets) 2026: Snakes in the Temple?!",
-    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/full-review-720p/index.m3u8?v=1796673549",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/full-review-720p/index.m3u8?v=1796675485",
     "hls": true,
     "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/full-poster.jpg?v=1796673547",
     "duration": 2593,
@@ -61,6 +61,15 @@
       "title": "Joseph and the Golden Calf"
      }
     ]
+   },
+   {
+    "id": "haftara:haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple:reader",
+    "kind": "reader",
+    "title": "Mikets: Snakes in the Temple?!",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-en.pdf?v=1796674173",
+    "google_doc": "",
+    "pages": 2,
+    "note": "English Reader, Stage 1. Serpent story cited as Numbers 21:8–9 (he said Devarim in class). Einstein line kept without the Rambam pairing."
    },
    {
     "id": "haftara:haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple:no-you-serve-me",
