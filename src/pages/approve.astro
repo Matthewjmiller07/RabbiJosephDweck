@@ -92,7 +92,9 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
                   <div class="meta">
                     <h4>{it.title}</h4>
                     <p class="fine"><a href={it.url} target="_blank" rel="noopener">Open PDF ↗</a>{it.google_doc && <> · <a href={it.google_doc} target="_blank" rel="noopener">Edit in the Google Doc ↗</a></>}</p>
-                    <p class="fine">Approve the English and the translations (Spanish, French, Hebrew) are made next.</p>
+                    {it.translations
+                      ? <p class="fine">Translations: {it.translations.map((t, i) => <>{i > 0 && ' · '}<a href={t.url} target="_blank" rel="noopener">{t.label} ↗</a></>)}{it.drive_folder && <> · <a href={it.drive_folder} target="_blank" rel="noopener">All four in Google Drive ↗</a></>}</p>
+                      : <p class="fine">Approve the English and the translations (Spanish, French, Hebrew) are made next.</p>}
                     {it.note && <p class="fine">{it.note}</p>}
                     <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
                     <textarea placeholder="Notes (or make edits straight in the Google Doc)"></textarea>

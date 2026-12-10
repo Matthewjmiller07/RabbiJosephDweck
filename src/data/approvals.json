@@ -66,10 +66,25 @@
     "id": "haftara:haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple:reader",
     "kind": "reader",
     "title": "Mikets: Snakes in the Temple?!",
-    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-en.pdf?v=1796803859",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-en.pdf?v=1796927383",
     "google_doc": "https://docs.google.com/document/d/1WfrJbXTNEn0owd-FtQ-npOZxF8rxBaNJj5bTYpNzlJY/edit",
     "pages": 2,
-    "note": "English Reader with Rabbi Dweck's edits of 2026-12-08 (King Solomon; “The lizard brain, the oldest part of our brain”). Multilingual doc: https://docs.google.com/document/d/1jZAjGBQXMI1-1ICNvBfHby4O79Tja09945mSVtEmFOw/edit"
+    "note": "Rabbi Dweck's 10 Dec changes: Quote is now Elon Musk (“In ten years AI and robotics will be able to do anything a human being can do but better… except be human.”), and the Reading box is now a podcast, “OpenAI CEO on Where AI Takes Us Next” (a16z, YouTube; QR → youtu.be/oXqDllZfe5g). Earlier edits kept (King Solomon; “The lizard brain, the oldest part of our brain”). Spanish uses the editor's changes from the multilingual doc. Multilingual doc: https://docs.google.com/document/d/1jZAjGBQXMI1-1ICNvBfHby4O79Tja09945mSVtEmFOw/edit",
+    "translations": [
+     {
+      "label": "Español",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-es.pdf?v=1796927446"
+     },
+     {
+      "label": "Français",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-fr.pdf?v=1796927451"
+     },
+     {
+      "label": "עברית",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple/parasha-reader-he.pdf?v=1796927487"
+     }
+    ],
+    "drive_folder": "https://drive.google.com/drive/folders/1YdqGn7TPxfYtFG2lN7WIIMUqruE1wGh9"
    },
    {
     "id": "haftara:haftarat-hanuka-ii-mikets-2026-snakes-in-the-temple:thumbnail",
