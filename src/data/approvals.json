@@ -63,6 +63,16 @@
     ]
    },
    {
+    "id": "haftara:haftarat-vayigash-2026-do-you-have-strange-dreams:reader",
+    "kind": "reader",
+    "title": "Vayigash: Do You Have Strange Dreams?",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/parasha-reader-en.pdf?v=1797272633",
+    "google_doc": "https://docs.google.com/document/d/140DPlthKZIDsTpaf9D5jk4wApO0gQvHfzN_lKJaUQLg/edit",
+    "pages": 2,
+    "note": "Stage 1 (English). Haftara: Ezekiel 37:15–28. Please check: the Quote is attributed to Jung (1916 letter to Fanny Bowditch), written from memory, so check it against the source; the Reading is Richard Schwartz, No Bad Parts (Sounds True, 2021), QR checked; the transcript's “Internal Family Structures” is corrected to Internal Family Systems; names are Yosef / Yehuda / Binyamin / Ya'akov (the Vayesheb issue used “Joseph”); the key verse (Ezekiel 37:17) is shortened with an ellipsis to fit on one line.",
+    "drive_folder": "https://drive.google.com/drive/folders/1zv9MCl53nSvXiNEWwRpimu6oykVq9M7N"
+   },
+   {
     "id": "haftara:haftarat-vayigash-2026-do-you-have-strange-dreams:not-myself-today",
     "kind": "reel",
     "title": "\"I'm not myself today.\" Well, who are you?",
