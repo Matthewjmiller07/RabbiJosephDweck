@@ -73,6 +73,14 @@
     "drive_folder": "https://drive.google.com/drive/folders/1zv9MCl53nSvXiNEWwRpimu6oykVq9M7N"
    },
    {
+    "id": "haftara:haftarat-vayigash-2026-do-you-have-strange-dreams:thumbnail",
+    "kind": "thumb",
+    "title": "Vayigash: Do You Have Strange Dreams?",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/thumbnail.jpg?v=1797429690",
+    "size": "2688×1520",
+    "note": "Series template: last week's thumbnail with this week's parasha and title set in (Higgsfield out of credits)."
+   },
+   {
     "id": "haftara:haftarat-vayigash-2026-do-you-have-strange-dreams:know-your-parts-3",
     "kind": "reel",
     "title": "Most of us manage our parts. Few of us integrate them.",
