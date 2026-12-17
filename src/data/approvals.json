@@ -69,8 +69,22 @@
     "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/parasha-reader-en.pdf?v=1797413773",
     "google_doc": "https://docs.google.com/document/d/140DPlthKZIDsTpaf9D5jk4wApO0gQvHfzN_lKJaUQLg/edit",
     "pages": 2,
-    "note": "English approved with the doc edits: new Jung quote (“Dreams show us the unvarnished truth…”), and the ‘that’s not important’ aside cut from “A path into the unconscious”. Multilingual doc (EN · ES · FR · HE) for the editors: https://docs.google.com/document/d/1e6Z8bPL7cbXPRQSesmGH-JCN-r7DiLxX-1wQ21GBV08/edit",
-    "drive_folder": "https://drive.google.com/drive/folders/1zv9MCl53nSvXiNEWwRpimu6oykVq9M7N"
+    "note": "English approved with the doc edits: new Jung quote (“Dreams show us the unvarnished truth…”), and the ‘that’s not important’ aside cut from “A path into the unconscious”. Multilingual doc (EN · ES · FR · HE) for the editors: https://docs.google.com/document/d/1e6Z8bPL7cbXPRQSesmGH-JCN-r7DiLxX-1wQ21GBV08/edit Spanish, French and Hebrew built from the editors' multilingual doc (17 Dec), each 2 pages.",
+    "drive_folder": "https://drive.google.com/drive/folders/1zv9MCl53nSvXiNEWwRpimu6oykVq9M7N",
+    "translations": [
+     {
+      "label": "Español",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/parasha-reader-es.pdf?v=1797508585"
+     },
+     {
+      "label": "Français",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/parasha-reader-fr.pdf?v=1797508633"
+     },
+     {
+      "label": "עברית",
+      "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayigash-2026-do-you-have-strange-dreams/parasha-reader-he.pdf?v=1797508662"
+     }
+    ]
    },
    {
     "id": "haftara:haftarat-vayigash-2026-do-you-have-strange-dreams:thumbnail",
