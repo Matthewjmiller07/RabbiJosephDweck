@@ -1,0 +1,5 @@
+secrets.json
+work/
+bin/
+__pycache__/
+*.log
