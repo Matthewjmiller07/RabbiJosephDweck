@@ -20,5 +20,6 @@
  "reel_time": "19:00",
  "friday_time": "10:00",
  "full_time": "19:00",
- "wed_reel_time": "10:00"
+ "wed_reel_time": "10:00",
+ "data_root": "/Applications/apps/RJD Work/Haftara"
 }

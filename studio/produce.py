@@ -25,9 +25,11 @@ sys.path.insert(0, HERE)
 import brand  # noqa: E402
 from notify import ping  # noqa: E402
 
-ASSETS = os.path.join(HERE, "..", "Assets")
+# Assets/ and Final/ live outside the repo (config.json "data_root"), next to the old studio folder
+DATA_ROOT = json.load(open(os.path.join(HERE, "config.json"))).get("data_root") or os.path.join(HERE, "..")
+ASSETS = os.path.join(DATA_ROOT, "Assets")
 MUSIC = os.path.join(ASSETS, "A Touching Story.wav")
-OUT_ROOT = os.path.join(HERE, "..", "Final")
+OUT_ROOT = os.path.join(DATA_ROOT, "Final")
 WORK_ROOT = os.path.join(HERE, "work")
 SITE = "/Applications/apps/RabbiJosephDweck"
 SITE_URL = "https://rabbijosephdweck.netlify.app"

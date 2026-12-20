@@ -24,7 +24,7 @@ from notify import ping  # noqa: E402
 
 CFG = json.load(open(os.path.join(HERE, "config.json")))
 SITE_DATA = "/Applications/apps/RabbiJosephDweck/src/data/approvals.json"
-FINAL = os.path.join(HERE, "..", "Final")
+FINAL = os.path.join(CFG.get("data_root") or os.path.join(HERE, ".."), "Final")
 SB = "https://qukziojymwlvmrzapgyo.supabase.co/rest/v1/dweck_reel_picks"
 ANON = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1a3ppb2p5bXdsdm1yemFwZ3lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3"
         "NTQwNjMxNzAsImV4cCI6MjA2OTYzOTE3MH0.I7oR9fcypn-BKb9AS4d2UlXrgvMbpTQtWySqxgAWGzo")
