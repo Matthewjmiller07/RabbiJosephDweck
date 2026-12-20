@@ -63,6 +63,24 @@
     ]
    },
    {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:reader",
+    "kind": "reader",
+    "title": "Vayhi: Let Your Children Know",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/parasha-reader-en.pdf?v=1797799471",
+    "google_doc": "https://docs.google.com/document/d/1zjzxLa56d9KrYX1iowECWNgN9MrADXHJC1JNswjNfCI/edit",
+    "pages": 2,
+    "note": "Reviewer notes: (1) 'Vayhi' spelling follows the rules, not yet confirmed. (2) In the shiur, Shim'i's curse is placed during Adoniyah's revolt; it was Absalom's, so the text says only 'as he fled Jerusalem'. 'Asita kehokhmatekha' (2:6, about Joab) and 2:9 are cited as two verses. (3) The Rabbi Meir Mazuz line ('a parent who doesn't give over the mesora is a thief') is from the shiur only; no written source found. (4) Quote: Pirke Abot 1:1 (own translation, checked on Sefaria). Reading: Riemer & Stampfer, So That Your Values Live On (1991), QR → Open Library. (5) 'King Solomon' / 'King David' throughout.",
+    "drive_folder": "https://drive.google.com/drive/folders/1Wt6c7AmpujhIxKiHvt9y1Bg_iw674FTU"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:thumbnail",
+    "kind": "thumb",
+    "title": "Vayhi: Let Your Children Know",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/thumbnail.jpg?v=1797799675",
+    "size": "2688×1520",
+    "note": "Series template, made with GPT Image 2.5 (Flare, high) on Replicate."
+   },
+   {
     "id": "haftara:haftarat-vayhi-2026-let-your-children-know:legacy-neither-chose",
     "kind": "reel",
     "title": "A legacy neither of us chose",
