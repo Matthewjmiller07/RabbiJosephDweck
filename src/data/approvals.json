@@ -1,5 +1,185 @@
 [
  {
+  "slug": "haftarat-vayhi-2026-let-your-children-know",
+  "parasha": "Haftarat Vayhi 2026",
+  "title": "Let Your Children Know",
+  "items": [
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:full",
+    "kind": "full",
+    "title": "Haftarat Vayhi 2026: Let Your Children Know",
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/full-review-720p/index.m3u8?v=1797801062",
+    "hls": true,
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/full-poster.jpg?v=1797801060",
+    "duration": 1056,
+    "master": "haftarat-vayhi-2026-let-your-children-know-full-1080p.mp4"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:description",
+    "kind": "description",
+    "title": "Let Your Children Know | Haftarat Vayhi 2026",
+    "text": "Our genes, the markers on them, and even the habits of our household all pass to our children without anyone choosing them. The tradition is different: it has to be handed over on purpose, with thought and with love. In the Parasha, Jacob blesses each of his sons, and in the Haftara King David gives his last charge to Solomon. Both put the same question to us: what will we choose to give our children?\n\nChapters\n0:00 Two Fathers on Their Deathbeds\n0:52 What We Inherit Without Choosing\n1:48 Epigenetics and How Genes Play\n3:31 Habits Passed Through Families\n5:16 What Will You Give Consciously?\n6:03 Jacob's Blessings to His Sons\n8:10 David's Charge to Solomon\n11:26 A Parent's Words of Wisdom\n14:49 Custodians of the Tradition\n15:36 Teaching Through Relationship\n\nThe Parasha with Rabbi Dweck · Haftara Series · Haftarat Vayhi\nListen on Spotify: “The Parasha with Rabbi Dweck”\nThe app: RabbiJosephDweck.com/app\nMore from Rabbi Dweck: RabbiJosephDweck.com\n\n#Torah #Haftara #Parasha #Vayhi #Judaism #RabbiDweck",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Two Fathers on Their Deathbeds"
+     },
+     {
+      "t": 52.1,
+      "title": "What We Inherit Without Choosing"
+     },
+     {
+      "t": 108.1,
+      "title": "Epigenetics and How Genes Play"
+     },
+     {
+      "t": 211.1,
+      "title": "Habits Passed Through Families"
+     },
+     {
+      "t": 316.1,
+      "title": "What Will You Give Consciously?"
+     },
+     {
+      "t": 363.1,
+      "title": "Jacob's Blessings to His Sons"
+     },
+     {
+      "t": 490.1,
+      "title": "David's Charge to Solomon"
+     },
+     {
+      "t": 686.1,
+      "title": "A Parent's Words of Wisdom"
+     },
+     {
+      "t": 889.1,
+      "title": "Custodians of the Tradition"
+     },
+     {
+      "t": 936.1,
+      "title": "Teaching Through Relationship"
+     }
+    ]
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:legacy-neither-chose",
+    "kind": "reel",
+    "title": "A legacy neither of us chose",
+    "hook": [
+     "A legacy neither",
+     "of us chose"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-legacy-neither-chose.mp4?v=1797799721",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-legacy-neither-chose.jpg?v=1797801081",
+    "duration": 51,
+    "start": 427.42,
+    "end": 472.21,
+    "text": "So all of the circumstances that we inherit as children of particular parents or of of particular ancestors, those all are the groundwork for who it is that we are, but what is built upon that can be, and indeed should be, very conscious. So what a father might say to his child, what a mother might say to her child, is that being my child comes with a legacy that neither of us chose. But what it is that I'm going to voluntarily give you, what I'm going to personally say to you, that is deliberate. That is something that I am consciously entrusting into you.",
+    "why": "He states it at once: what we inherit is unchosen but what we build on it must be deliberate, and it ends on a clean line about conscious entrusting.",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-legacy-neither-chose-pre.mp4?v=1797801103",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-legacy-neither-chose-nomusic.mp4?v=1797799754",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-legacy-neither-chose-nomusic-pre.mp4?v=1797801128"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:withholding-mesorah-is-theft",
+    "kind": "reel",
+    "title": "Withhold the mesorah and you are a thief",
+    "hook": [
+     "Withhold the mesorah",
+     "and you are a thief"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-withholding-mesorah-is-theft.mp4?v=1797799822",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-withholding-mesorah-is-theft.jpg?v=1797801133",
+    "duration": 48,
+    "start": 881.22,
+    "end": 923.25,
+    "text": "Rabbi Meir Mazuz says that when a parent does not give over the mesorah to his children, he is a thief. Because in reality, it isn't ours to hold or to give. It isn't ours to simply decide whether we're going to presented to our children or not. We, too, are custodians of the wisdom, of the mesorah, of the inheritance, of what it is that's been delivered into our hands. And as good custodians, we must give it over to the next generation. It takes effort, it takes thought, it takes planning, it takes appropriate time, it takes good relationship, all of that.",
+    "why": "A striking quote that opens the clip, then a short explanation that we are only custodians, ending on what handing it over well takes.",
+    "credit": "Rabbi Meir Mazuz",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-withholding-mesorah-is-theft-pre.mp4?v=1797801154",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-withholding-mesorah-is-theft-nomusic.mp4?v=1797799853",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-withholding-mesorah-is-theft-nomusic-pre.mp4?v=1797801178"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:make-them-curious",
+    "kind": "reel",
+    "title": "Make your child curious to receive",
+    "hook": [
+     "Make your child",
+     "curious to receive"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-make-them-curious.mp4?v=1797799914",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-make-them-curious.jpg?v=1797801182",
+    "duration": 41,
+    "start": 931.48,
+    "end": 966.46,
+    "text": "Very often, a parent might give over something to a child in a hostile way, force the child to take it, insist that the child have it. But the best way to be able to present the mesorah to a child is to have the child interested in what it is that the parent has to say, to have the child curious about what it is that the parent might offer. And that happens in the building of relationship with our children, in the care of our children, in sensing who they are as people.",
+    "why": "Practical parenting advice that stands alone: forcing tradition on a child fails, while a good relationship makes the child want it.",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-make-them-curious-pre.mp4?v=1797801199",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-make-them-curious-nomusic.mp4?v=1797799941",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-make-them-curious-nomusic-pre.mp4?v=1797801219"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:mustnt-be-lazy",
+    "kind": "reel",
+    "title": "Those things we mustn't be lazy about",
+    "hook": [
+     "Those things we",
+     "mustn't be lazy about"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-mustnt-be-lazy.mp4?v=1797800003",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-mustnt-be-lazy.jpg?v=1797801223",
+    "duration": 44,
+    "start": 717.0,
+    "end": 754.99,
+    "text": "do choose to give them? What is it that we want them to know? What are the things that we have learned in our life that we can tell them, that we can inform them of that will strengthen them and and give them an ability to hold their life in the best way? Those things we mustn't be lazy about. Those things we must think carefully about and concern ourselves with: how am I going to guide my child with wisdom? What information, what thought am I going to present to them that is essential to them?",
+    "why": "A direct challenge to parents to think about what wisdom they will pass on, built on his own questions and ending on a complete thought.",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-mustnt-be-lazy-pre.mp4?v=1797801242",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-mustnt-be-lazy-nomusic.mp4?v=1797800032",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-mustnt-be-lazy-nomusic-pre.mp4?v=1797801266"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:trauma-passes-down",
+    "kind": "reel",
+    "title": "Your experiences can reach your children",
+    "hook": [
+     "Your experiences can",
+     "reach your children"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-trauma-passes-down.mp4?v=1797800107",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-trauma-passes-down.jpg?v=1797801270",
+    "duration": 56,
+    "start": 152.62,
+    "end": 202.78,
+    "text": "Some things that can change the markers, right, which will determine how it is the genes play, are experiences. We notice that people that have gone through trauma will have very specific markers, and interestingly, their children may very well have the same markers that they inherit from their parents, which in a sense says that it is possible to pass on to your children the effects of your life experiences to them through the epigenetic markers. Well-known research by Dr. Rachel Yehuda, who studied Holocaust survivors and their children, noticed precisely this: that their experiences, the parents' experiences of trauma during the Holocaust, had some elements of playing out in their children and their behaviors as well.",
+    "why": "A clear finding that the effects of a parent's experiences can pass to their children, ending on the Holocaust-survivor research he cites.",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-trauma-passes-down-pre.mp4?v=1797801293",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-trauma-passes-down-nomusic.mp4?v=1797800143",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-trauma-passes-down-nomusic-pre.mp4?v=1797801318"
+   },
+   {
+    "id": "haftara:haftarat-vayhi-2026-let-your-children-know:home-passes-on-more",
+    "kind": "reel",
+    "title": "Your home passes on more than your genes",
+    "hook": [
+     "Your home passes on",
+     "more than your genes"
+    ],
+    "url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-home-passes-on-more.mp4?v=1797800195",
+    "poster": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-home-passes-on-more.jpg?v=1797801324",
+    "duration": 37,
+    "start": 242.26,
+    "end": 273.33,
+    "text": "When you grow up in a particular household, the ways that things are done, the manner in which things are said, the approaches to particular situations are very much absorbed by the members of that family, and they are passed on from generation to generation. And those things may not be genetic at all, but they can be very profoundly linked and connected to the family itself through what it is that Dawkins called memes.",
+    "why": "Easy to relate to on one listen: the way a household does and says things is absorbed and handed down through generations.",
+    "pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-home-passes-on-more-pre.mp4?v=1797801341",
+    "nomusic_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-home-passes-on-more-nomusic.mp4?v=1797800219",
+    "nomusic_pre_url": "https://qukziojymwlvmrzapgyo.supabase.co/storage/v1/object/public/dweck-reels/reels/haftara/haftarat-vayhi-2026-let-your-children-know/reel-home-passes-on-more-nomusic-pre.mp4?v=1797801362"
+   }
+  ]
+ },
+ {
   "slug": "haftarat-vayigash-2026-do-you-have-strange-dreams",
   "parasha": "Haftarat Vayigash 2026",
   "title": "Do You Have Strange Dreams?",
