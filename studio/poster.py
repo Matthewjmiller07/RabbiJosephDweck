@@ -205,11 +205,15 @@ def day_of(clip_id):
     """The day a video goes out, the same way /approve works it out: what went out wins, then the date picked there, then its slot."""
     p, chosen = STATE.get(clip_id) or {}, (ROWS.get(clip_id) or {}).get("post_date")
     if went_out(p):
+        if chosen and all(v.get("manual") for v in p.values() if isinstance(v, dict) and v.get("status") in DONE):
+            return chosen  # ticked by hand on /approve: the date there records when it went out
         if p.get("slot"):
             return p["slot"][:10]
         at = sorted(v["at"] for v in p.values() if isinstance(v, dict) and v.get("at"))
         if at:
             return at[0][:10]
+    if p.get("force"):
+        return dt.datetime.now(TZ).date().isoformat()
     return chosen or (p.get("slot") or "")[:10] or None
 
 
@@ -284,7 +288,16 @@ def main():
             if not os.path.exists(f["video"]):
                 continue
             slot = None
-            if item["kind"] == "reel" and args.now and only:
+            forced = item["kind"] == "reel" and posted.get("force")  # "Post now" pressed on /approve: ignores the date and the week
+            if forced:
+                if now.weekday() == 5 or (now.weekday() == 4 and now >= now.replace(hour=15, minute=0)):
+                    continue  # never on Shabbat: it waits and goes out afterwards
+                if not went_out(posted) or not posted.get("slot"):
+                    posted["slot"] = now.replace(second=0, microsecond=0).isoformat()
+                slot = dt.datetime.fromisoformat(posted["slot"])
+                posted.pop("expired", None)
+                posted.pop("bad_date", None)
+            elif item["kind"] == "reel" and args.now and only:
                 slot = dt.datetime.now(TZ).replace(second=0, microsecond=0)
                 posted["slot"] = slot.isoformat()
             elif item["kind"] == "reel" and r.get("post_date") and not went_out(posted):

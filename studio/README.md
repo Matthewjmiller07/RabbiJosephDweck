@@ -45,4 +45,6 @@ Needs ffmpeg, whisper-cli (+ `~/.cache/hyperframes/whisper/models/ggml-small.en.
    end on a "Coming soon: the full Parasha class is out this Wednesday" card (prerelease.py). One reel a day; extras don't post. Approve a week's reels together
    so the Clip #1, #2… numbers follow the order they go out. `post_mode`: "draft" (private/drafts, for checking) or "live".
 3. **Pings** (`notify.py`): Mac notification + ntfy push to the topic in config.json, at every finished stage and every post.
+   On /approve a reel can be given an earlier date (e.g. to record when a hand-posted one went out), and an approved reel
+   has a **Post now** button: the next pass publishes it, whatever the date or week (never on Shabbat).
 Keys: `secrets.json` (Sofer.ai). Chrome must stay signed in to YouTube, Spotify for Creators, TikTok and Meta Business Suite.

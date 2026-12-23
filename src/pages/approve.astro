@@ -136,7 +136,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
                     <details><summary>Transcript</summary><p>{it.text}</p></details>
                     <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
                     <textarea placeholder="Notes"></textarea>
-                    <div class="plan"><label>Post on <input type="date" class="post-date" /></label><p class="plan-hint"></p></div>
+                    <div class="plan"><label>Post on <input type="date" class="post-date" /></label><p class="plan-hint"></p><button type="button" class="force" hidden></button></div>
                     <p class="by"></p>
                     <details class="mark"><summary>Posted it yourself? Tick where</summary><div class="pfs"><label><input type="checkbox" data-pf="youtube" /> YouTube Shorts</label><label><input type="checkbox" data-pf="tiktok" /> TikTok</label><label><input type="checkbox" data-pf="meta" /> Facebook + Instagram</label></div></details>
                   </div>
@@ -191,14 +191,21 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   const dow = (d) => new Date(d + 'T12:00:00').getDay();
   const fmtDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
   const wentOut = (row) => ['youtube', 'spotify', 'tiktok', 'meta'].some((k) => OUT.includes(((row.posted || {})[k] || {}).status));
-  // the day it's going out: what went out wins (it can't be moved from here), then the chosen date, then an automatic slot
+  // every platform it's out on was ticked here by hand: the date is only a record, so it can still be set
+  const byHand = (row) => wentOut(row) && ['youtube', 'spotify', 'tiktok', 'meta'].every((k) => {
+    const x = (row.posted || {})[k] || {};
+    return !OUT.includes(x.status) || x.manual;
+  });
+  // the day it's going out: what went out wins (it can't be moved from here unless ticked by hand), then "Post now", then the chosen date, then an automatic slot
   function dayOf(row) {
     const p = row.posted || {};
     if (wentOut(row)) {
+      if (byHand(row) && row.post_date) return row.post_date;
       if (p.slot) return p.slot.slice(0, 10);
       const at = ['youtube', 'spotify', 'tiktok', 'meta'].map((k) => (p[k] || {}).at).filter(Boolean).sort()[0];
       if (at) return at.slice(0, 10);
     }
+    if (p.force) return todayIL();
     return row.post_date || p.slot?.slice(0, 10) || null;
   }
   // same times as poster.py / config.json: Friday morning, a reel on the episode's own day goes out in the morning before it
@@ -241,11 +248,19 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
         const row = rowOf(el), box = el.querySelector('.plan'), input = box.querySelector('input'), hint = box.querySelector('.plan-hint');
         box.hidden = row.status === 'no';
         if (document.activeElement !== input) input.value = row.post_date || '';
-        input.disabled = wentOut(row);
+        input.disabled = wentOut(row) && !(el.dataset.kind === 'reel' && byHand(row));
         const day = dayOf(row), clip = clipNo.has(el) ? `Clip #${clipNo.get(el)}. ` : '';
         let msg = '', bad = false;
-        if (wentOut(row)) msg = `${clip}Already out or scheduled for ${day ? fmtDay(day) : 'its slot'}. To move it, change it on the platform.`;
-        else if (row.post_date && row.post_date < today) { msg = `${clip}${fmtDay(row.post_date)} has passed and this didn't go out. Pick a new date.`; bad = true; }
+        const forced = !!(row.posted || {}).force && !wentOut(row);
+        const force = box.querySelector('.force');
+        if (force) {
+          force.hidden = wentOut(row) || row.status !== 'yes';
+          force.textContent = forced ? 'Cancel “Post now”' : 'Post now';
+        }
+        if (forced && row.status === 'yes') msg = `${clip}Set to post now. It goes out within about 15 minutes (after Shabbat, if it’s Shabbat), as long as the posting computer is on.`;
+        else if (el.dataset.kind === 'reel' && byHand(row)) msg = `${clip}Posted by hand${day ? ' on ' + fmtDay(day) : ''}. Change the date to record when it went out.`;
+        else if (wentOut(row)) msg = `${clip}Already out or scheduled for ${day ? fmtDay(day) : 'its slot'}. To move it, change it on the platform.`;
+        else if (row.post_date && row.post_date < today) { msg = `${clip}${fmtDay(row.post_date)} has passed and this didn't go out. ${el.dataset.kind === 'full' ? 'Pick a new date.' : row.status === 'yes' ? 'Press Post now, pick a new date, or tick below where you posted it.' : 'Approve it to post it now, or pick a new date.'}`; bad = true; }
         else if (row.post_date) msg = `${clip}${row.status === 'yes' ? 'Goes out' : 'Would go out'} ${whenText(el, row.post_date)}${row.status === 'yes' ? '.' : ', once it’s approved.'}`;
         else if (row.status === 'yes') msg = el.dataset.kind === 'full' ? 'No date picked, so it goes out on the usual Wednesday.' : 'No date picked, so it takes the next open slot that week.';
         if (!hint.dataset.err) { hint.textContent = msg; hint.classList.toggle('bad', bad); }
@@ -266,6 +281,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
     const chip = (el) => {
       const row = rowOf(el);
       if (wentOut(row)) return ['Out or scheduled', 'ok'];
+      if ((row.posted || {}).force && row.status === 'yes') return ['Posting now', 'ok'];
       if (row.post_date && row.post_date < today) return ['Date passed', 'bad'];
       if (row.status === 'yes') return ['Approved', 'ok'];
       if (row.status === 'maybe') return ['Needs your approval', 'wait'];
@@ -306,13 +322,17 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   document.querySelectorAll('.item[data-id]').forEach((el) => {
     el.querySelectorAll('.vote button').forEach((b) => b.addEventListener('click', () => {
       const cur = (state[el.dataset.id] || {}).status;
-      save(el, { status: cur === b.dataset.v ? null : b.dataset.v });
+      const status = cur === b.dataset.v ? null : b.dataset.v;
+      // withdrawing approval also withdraws "Post now", so approving again later doesn't post on the spot
+      const { force, ...posted } = (state[el.dataset.id] || {}).posted || {};
+      save(el, force && status !== 'yes' ? { status, posted } : { status });
     }));
     const ta = el.querySelector('textarea');
     ta.addEventListener('change', () => save(el, { notes: ta.value }));
     const dateInput = el.querySelector('.post-date');
     if (dateInput) {
-      dateInput.min = todayIL();
+      const past = el.dataset.kind === 'reel'; // reels take earlier dates too: to record when one went out, or before "Post now"
+      if (!past) dateInput.min = todayIL();
       const refuse = (msg) => {
         const hint = el.querySelector('.plan-hint');
         hint.dataset.err = '1'; hint.textContent = msg; hint.classList.add('bad');
@@ -321,12 +341,33 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
       };
       dateInput.addEventListener('change', () => {
         const v = dateInput.value;
-        if (v && +v.slice(0, 4) < new Date().getFullYear()) return; // still typing the year
+        if (v && +v.slice(0, 4) < 2026) return; // still typing the year
         if (v && dow(v) === 6) return refuse('That’s Shabbat. Pick another day.');
-        if (v && v < todayIL()) return refuse('That date has passed. Pick today or later.');
-        save(el, { post_date: v || null });
+        if (v && v < todayIL() && !past) return refuse('That date has passed. Pick today or later.');
+        const { force, ...posted } = (state[el.dataset.id] || {}).posted || {};
+        save(el, force ? { post_date: v || null, posted } : { post_date: v || null });
       });
     }
+    el.querySelector('.force')?.addEventListener('click', async () => {
+      const on = !(state[el.dataset.id] || {}).posted?.force;
+      if (on && !confirm(`Post “${el.dataset.title}” now? It goes out publicly on YouTube Shorts, TikTok, Facebook and Instagram (not the ones already ticked), whatever date is picked.`)) return;
+      // read the latest first: the poster may have written to this since the page loaded
+      let row;
+      try {
+        const r = await fetch(`${SB_URL}?clip_id=eq.${encodeURIComponent(el.dataset.id)}&select=status,posted,post_date`, { headers: H });
+        if (!r.ok) throw new Error(await r.text());
+        row = (await r.json())[0] || {};
+      } catch (e) { console.error(e); setSync('Couldn’t save. Check your connection.', true); return; }
+      state[el.dataset.id] = { ...(state[el.dataset.id] || {}), ...row };
+      if (row.status !== 'yes' || wentOut(row)) return paint();
+      const posted = { ...(row.posted || {}) };
+      if (on) {
+        posted.force = new Date().toISOString();
+        delete posted.bad_date; delete posted.expired;
+        ['youtube', 'tiktok', 'meta'].forEach((k) => { if (posted[k]?.status === 'failed') delete posted[k]; }); // try those again
+      } else delete posted.force;
+      save(el, { posted });
+    });
     // ticking a platform tells the poster it's already there (it never posts to a platform marked posted)
     el.querySelectorAll('.mark input[data-pf]').forEach((c) => c.addEventListener('change', () => {
       const posted = { ...((state[el.dataset.id] || {}).posted || {}) };
@@ -464,6 +505,8 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   .plan input:disabled { color: var(--text-light); background: var(--cream); }
   .plan-hint { font-size: 0.78rem; color: var(--text-light); margin: 0.3rem 0 0; }
   .plan-hint.bad { color: #8a3a32; }
+  .force { font: 700 0.8rem var(--font-sans); margin-top: 0.5rem; padding: 0.5rem 0.9rem; border: 1px solid var(--gold); background: #fff; color: var(--text); border-radius: 99px; cursor: pointer; }
+  .force[hidden] { display: none; }
   .schedule { background: #fff; border: 1px solid var(--cream-dark); border-radius: 10px; padding: 1rem 1.2rem; margin: 0 0 1.6rem; }
   .schedule[hidden] { display: none; }
   .schedule :global(h4) { margin: 0 0 0.6rem; font-size: 1.1rem; }
