@@ -39,7 +39,7 @@ WHISPER_PROMPT = ("Torah, Hashem, HaKadosh Baruch Hu, Rambam, Chazal, Hakhamim, 
 SB = "https://qukziojymwlvmrzapgyo.supabase.co"
 ANON = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1a3ppb2p5bXdsdm1yemFwZ3lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3"
         "NTQwNjMxNzAsImV4cCI6MjA2OTYzOTE3MH0.I7oR9fcypn-BKb9AS4d2UlXrgvMbpTQtWySqxgAWGzo")
-FIX = [(r"\bHaggadosh\b|\bHagadosh\b|\bHakadosh\b", "HaKadosh"), (r"\b[Hh]aqamim\b|\b[Hh]achamim\b", "Hakhamim"),
+FIX = [(r"\bHaggadosh\b|\bHagadosh\b|\bHakadosh\b", "HaKadosh"), (r"\b[Hh]aqamim\b|\b[CcHh]+achamim\b", "Hakhamim"), (r"\bBaruch\b", "Barukh"), (r"\bDevarim\b", "Debarim"),
        (r"\bIshaiah\b", "Isaiah"), (r"\bPasuch\b|\bPasukh\b", "pasuk"), (r"\bTebah\b", "teivah"), (r"\b[Hh]aftarran\b|\b[Hh]aftarah\b", "Haftara"),
        (r"\bGod\b", "G-d"), (r"\bAvraham\b", "Abraham"), (r"\bAvinu\b", "Abinu"), (r"\bRabbeinu\b", "Rabbenu")]
 MUSIC_END = 104.5  # "A Touching Story" decays to silence after ~104s: treat this as its musical end, fade ourselves
@@ -229,12 +229,12 @@ def auto_picks(words, work, n=5):
     return picks
 
 
-def snap(words, start, end):
+def snap(words, start, end, exact=False):
     """Cut on sentence boundaries near the requested times: back up to the start of the sentence that `start` falls in,
     run on to the end of the sentence that `end` falls in (each within a couple of seconds)."""
     ends = lambda w: w["t"].rstrip("\"'”")[-1:] in ".?!"
     i = next(k for k, w in enumerate(words) if w["a"] >= start - 0.35)
-    while i > 0 and not ends(words[i - 1]) and start - words[i - 1]["a"] < 1.5:
+    while not exact and i > 0 and not ends(words[i - 1]) and start - words[i - 1]["a"] < 1.5:
         i -= 1
     j = max(k for k, w in enumerate(words) if w["b"] <= end + 0.6)
     back = next((k for k in range(j, i, -1) if ends(words[k]) and words[k]["b"] >= end - 3.0), None)
@@ -252,9 +252,10 @@ def snap(words, start, end):
 
 def pick_span(words, pick):
     """(start, end, words) of a pick in source time. A pick with "segments": [[start, end], …] is several passages joined
-    into one reel (e.g. a setup and its conclusion with a digression cut out); each passage is snapped on its own."""
+    into one reel (e.g. a setup and its conclusion with a digression cut out); each passage is snapped on its own.
+    "exact": true starts on the word at `start`, even mid-sentence (e.g. to drop "He says," before a quote)."""
     if not pick.get("segments"):
-        return snap(words, pick["start"], pick["end"])
+        return snap(words, pick["start"], pick["end"], pick.get("exact", False))
     segs = [snap(words, s, e) for s, e in pick["segments"]]
     return segs[0][0], segs[-1][1], [w for _, _, ins in segs for w in ins]
 
@@ -422,7 +423,7 @@ def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=Fals
         src, inside, b = splice_source(src, words, pick, work)
         a = 0.0
     else:
-        a, b, inside = snap(words, pick["start"], pick["end"])
+        a, b, inside = pick_span(words, pick)
     crop_x = int(pick["crop_x"]) if "crop_x" in pick else face_x(src, a, b, work)
     log(f"reel {rid}: face window at x={crop_x}")
     ws = clean_words([{**w, "a": w["a"] - a, "b": w["b"] - a} for w in inside], pick.get("fixes", []))

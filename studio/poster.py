@@ -43,14 +43,32 @@ def sb(method, query="", body=None):
     return json.loads(t) if t else None
 
 
+def version_of(item):
+    """The version chosen on /approve (dweck_reel_picks.style) of an item that comes in several; None if it has only one."""
+    vs = item.get("versions")
+    if not vs:
+        return None
+    style = (ROWS.get(item["id"]) or {}).get("style")
+    return next((v for v in vs if v["key"] == style), vs[0])
+
+
 def files_for(ep, item):
     d = os.path.join(FINAL, f"{ep['parasha']} - {ep['title']}")
     slug = ep["slug"]
     if item["kind"] == "full":  # the Doors cut (alt) has its own master; approving it posts that one
         cut = "full-doors" if item["id"].endswith(":full-doors") else "full"
-        return {"video": os.path.join(d, f"{slug}-{cut}-1080p.mp4"), "thumbnail": os.path.join(d, f"{slug}-thumbnail.jpg")}
+        video, thumb = f"{slug}-{cut}-1080p.mp4", f"{slug}-thumbnail.jpg"
+        t = next((i for i in ep["items"] if i["kind"] == "thumb"), None)
+        if version_of(item):
+            video = version_of(item)["file"]
+        if t and version_of(t):
+            thumb = version_of(t)["file"]
+        return {"video": os.path.join(d, video), "thumbnail": os.path.join(d, thumb)}
+    if version_of(item):
+        return {"video": os.path.join(d, version_of(item)["file"])}
     rid = item["id"].split(":")[-1]
-    return {"video": os.path.join(d, f"{slug}-reel-{rid}.mp4")}
+    nm = os.path.join(d, f"{slug}-reel-{rid}-nomusic.mp4")  # Rabbi Dweck: no music on reels
+    return {"video": nm if os.path.exists(nm) else os.path.join(d, f"{slug}-reel-{rid}.mp4")}
 
 
 def texts(ep, item):
@@ -62,7 +80,8 @@ def texts(ep, item):
     if item["kind"] == "full":
         d = next((i for i in ep["items"] if i["kind"] == "description"), None)
         if d:  # the description approved on /approve (opening + chapters + links)
-            return {"title": d["title"][:100], "description": d["text"]}
+            v = version_of(item)
+            return {"title": d["title"][:100], "description": (d.get("texts") or {}).get(v["key"] if v else "", d["text"])}
         return {"title": f"{ep['title']} | {ep['parasha']}"[:100],
                 "description": f"{ep['title']}: Rabbi Joseph Dweck on {par}, from The Parasha with Rabbi Dweck, Haftara Series.\n\n"
                                f"Listen on Spotify: “The Parasha with Rabbi Dweck”\nThe app: RabbiJosephDweck.com/app\n"
@@ -240,7 +259,7 @@ def main():
     approvers = [a.lower() for a in CFG.get("approvers", [])]
     rows = sb("GET", "?clip_id=like.haftara:*&status=eq.yes&select=clip_id,reviewer,updated_at,posted,post_date&order=updated_at.asc") or []
     eps = {e["slug"]: e for e in json.load(open(SITE_DATA))}
-    for r in sb("GET", "?clip_id=like.haftara:*&select=clip_id,posted,status,post_date") or []:
+    for r in sb("GET", "?clip_id=like.haftara:*&select=clip_id,posted,status,post_date,style") or []:
         STATE[r["clip_id"]] = r.get("posted") or {}
         ROWS[r["clip_id"]] = r
     by_ep = {}

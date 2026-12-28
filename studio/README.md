@@ -48,3 +48,13 @@ Needs ffmpeg, whisper-cli (+ `~/.cache/hyperframes/whisper/models/ggml-small.en.
    On /approve a reel can be given an earlier date (e.g. to record when a hand-posted one went out), and an approved reel
    has a **Post now** button: the next pass publishes it, whatever the date or week (never on Shabbat).
 Keys: `secrets.json` (Sofer.ai). Chrome must stay signed in to YouTube, Spotify for Creators, TikTok and Meta Business Suite.
+
+## Several versions of one item (2026-12-27)
+An item in `approvals.json` can carry `versions` (first = default). `/approve` shows one card with a version switcher; **Approve saves the
+version on screen** in `dweck_reel_picks.style`, and `poster.py` uses that version's `file` (and, for the full episode, that version's chapters:
+the description's `texts`).
+
+- `versions.py reels <video>`: each pick in both looks, classic band and "cinema" (4:3 picture over a blurred background, captions below), no music.
+- `versions.py stills <video>` / `epic <video>`: the epic full cut, from `work/<slug>/epic.json` (cold open lines, chapters, source panels, closer framing; times in class seconds). Check the stills before the long render.
+- `prerelease.py <reel>`: the coming-Wednesday ending, for each no-music file.
+- `publish_versions.py <video>`: uploads and writes `approvals.json` from `work/<slug>/publish.json`; it doesn't commit.

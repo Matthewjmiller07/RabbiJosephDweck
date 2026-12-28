@@ -7,6 +7,9 @@ import episodes from '../data/approvals.json';
 // Tabs: one per episode, ?ep=<parasha> (e.g. /approve?ep=lekh-lekha). The newest episode opens by default.
 const epKey = (parasha: string) => parasha.replace(/^Haftarat\s+/i, '').replace(/\s*\d{4}\s*$/, '').toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// An item can come in several versions (approvals.json `versions`: [{key, label, note, url, …}], first = default). One card, one vote:
+// approving saves the version on screen in dweck_reel_picks.style, and poster.py posts that one.
+const versionsOf = (it: any) => (it.versions || []).map((v: any) => ({ ...v, name: it.id.split(':').pop() }));
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 ---
 
@@ -46,13 +49,15 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
             <div class="schedule" hidden></div>
 
             {full.map((it) => (
-              <div class="item full" data-kind="full" data-id={it.id} data-title={it.title} data-url={it.url} data-shiur={`${ep.parasha}: ${ep.title}`}>
+              <div class="item full" data-kind="full" data-id={it.id} data-title={it.title} data-url={it.url} data-shiur={`${ep.parasha}: ${ep.title}`} data-versions={it.versions && JSON.stringify(versionsOf(it))}>
                 {it.hls
                   ? <video controls playsinline preload="none" poster={it.poster} data-hls={it.url}></video>
                   : <video controls playsinline preload="metadata" poster={it.poster} src={it.url}></video>}
                 <div class="meta">
                   <h4>Full episode <span class="dur">{mmss(it.duration)}</span></h4>
-                  <p class="fine">Opening title → logo → the class → closing card (YouTube · Spotify · the app), with “A Touching Story” under the opening and closing. This is a smaller review copy; the 1080p master is saved as <code>{it.master}</code>.</p>
+                  {it.versions && <div class="vers" role="group" aria-label="Version">{it.versions.map((v, i) => <button type="button" class={i === 0 ? 'on' : ''} data-ver={v.key}>{v.label}</button>)}</div>}
+                  {it.versions && <p class="fine ver-note">{it.versions[0].note}</p>}
+                  <p class="fine">Opening title → logo → the class → closing card (YouTube · Spotify · the app), with “A Touching Story” under the opening and closing. This is a smaller review copy; the 1080p master is saved as <code class="master">{it.master}</code>.</p>
                   {it.note && <p class="fine">{it.note}</p>}
                   <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
                   <textarea placeholder="Notes (what to change, where — e.g. “trim the end at 34:10”)"></textarea>
@@ -70,11 +75,11 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
                   <div>
                     <p class="kicker">Title</p>
                     <p class="yt-title">{it.title}</p>
-                    <pre class="yt-desc">{it.text}</pre>
+                    <pre class="yt-desc" data-texts={it.texts && JSON.stringify(it.texts)}>{it.text}</pre>
                   </div>
                   <div class="meta">
                     <h4>Description + chapters</h4>
-                    <p class="fine">The chapter times match the finished video (they include the opening cards). Put any change in the note, e.g. “rename 12:40 to …”.</p>
+                    <p class="fine">The chapter times match the finished video (they include the opening cards{it.texts && ', and follow the version of the full episode picked above'}). Put any change in the note, e.g. “rename 12:40 to …”.</p>
                     <p><button type="button" class="copy" data-copy={it.text}>Copy description</button></p>
                     <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
                     <textarea placeholder="Notes"></textarea>
@@ -107,12 +112,14 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
             {ep.items.filter((i) => i.kind === 'thumb').map((it) => (
               <>
                 <h4 class="sub">YouTube thumbnail</h4>
-                <div class="item full thumb" data-id={it.id} data-title={it.title} data-url={it.url} data-shiur={`${ep.parasha}: ${ep.title}`}>
+                <div class="item full thumb" data-id={it.id} data-title={it.title} data-url={it.url} data-shiur={`${ep.parasha}: ${ep.title}`} data-versions={it.versions && JSON.stringify(versionsOf(it))}>
                   <a href={it.url} target="_blank" rel="noopener"><img src={it.url} alt={`Thumbnail: ${it.title}`} loading="lazy" /></a>
                   <div class="meta">
                     <h4>{it.title}</h4>
+                    {it.versions && <div class="vers" role="group" aria-label="Version">{it.versions.map((v, i) => <button type="button" class={i === 0 ? 'on' : ''} data-ver={v.key}>{v.label}</button>)}</div>}
+                  {it.versions && <p class="fine ver-note">{it.versions[0].note}</p>}
                     {it.note && <p class="fine">{it.note}</p>}
-                    <p class="fine"><a href={it.url} download target="_blank" rel="noopener">Full size ({it.size}) ↓</a></p>
+                    <p class="fine"><a class="dl-thumb" href={it.url} download target="_blank" rel="noopener">Full size ({it.size}) ↓</a></p>
                     <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
                     <textarea placeholder="Notes (e.g. “bigger headline”, “different photo”)"></textarea>
                     <p class="by"></p>
@@ -124,8 +131,10 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
             {reels.length > 0 && <h4 class="sub">Reels</h4>}
             <div class="reel-grid">
               {reels.map((it) => (
-                <div class="item reel" data-kind="reel" data-id={it.id} data-title={it.title} data-url={it.nomusic_url || it.url} data-shiur={`${ep.parasha}: ${ep.title}`} data-start={it.start} data-end={it.end} data-hook={it.hook.join(' / ')} data-pre={it.nomusic_pre_url || it.pre_url}>
+                <div class="item reel" data-kind="reel" data-id={it.id} data-title={it.title} data-url={it.nomusic_url || it.url} data-shiur={`${ep.parasha}: ${ep.title}`} data-start={it.start} data-end={it.end} data-hook={it.hook.join(' / ')} data-pre={it.nomusic_pre_url || it.pre_url} data-versions={it.versions && JSON.stringify(versionsOf(it))}>
                   <video controls playsinline preload="none" poster={it.poster} src={it.nomusic_url || it.url}></video>
+                  {it.versions && <div class="vers" role="group" aria-label="Version">{it.versions.map((v, i) => <button type="button" class={i === 0 ? 'on' : ''} data-ver={v.key}>{v.label}</button>)}</div>}
+                  {it.versions && <p class="fine ver-note">{it.versions[0].note}</p>}
                   {it.pre_url && <div class="ends" role="group" aria-label="End card"><button type="button" class="on" data-end="full">Watch the full class</button><button type="button" data-end="pre">Coming Wednesday</button></div>}
                   <p class="fine dl">Download (no music): <a href={`${it.nomusic_url || it.url}&download=${it.id.split(':').pop()}.mp4`}>{it.pre_url ? 'full-class ending' : 'reel'} ↓</a>{it.pre_url && <> · <a href={`${it.nomusic_pre_url || it.pre_url}&download=${it.id.split(':').pop()}-pre.mp4`}>coming-Wednesday ending ↓</a></>}</p>
                   <div class="meta">
@@ -162,15 +171,57 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   who.addEventListener('change', () => { try { localStorage.setItem('reelWho', who.value); } catch (e) {} });
 
   const LABEL = { yes: 'Approved', maybe: 'Needs changes', no: 'Rejected' };
+  // ── Versions of one item: switch what's on screen; the vote is for the version on screen ──
+  const versions = (el) => (el._vs === undefined ? (el._vs = el.dataset.versions ? JSON.parse(el.dataset.versions) : null) : el._vs);
+  const shown = (el) => el.dataset.shown || versions(el)?.[0].key;
+  const picked = (el, row) => (versions(el).some((v) => v.key === row.style) ? row.style : versions(el)[0].key);
+  function playHls(v, url) {
+    if (v._hls) { v._hls.destroy(); v._hls = null; }
+    if (window.Hls && Hls.isSupported()) { v._hls = new Hls({ autoStartLoad: false }); v._hls.loadSource(url); v._hls.attachMedia(v); v.addEventListener('play', () => v._hls?.startLoad(), { once: true }); }
+    else v.src = url;
+  }
+  function showVersion(el, key) {
+    const v = versions(el)?.find((x) => x.key === key);
+    if (!v || shown(el) === key) return;
+    el.dataset.shown = key;
+    el.querySelectorAll('.vers button').forEach((b) => b.classList.toggle('on', b.dataset.ver === key));
+    el.querySelector('.ver-note').textContent = v.note || '';
+    el.dataset.url = v.url;
+    const vid = el.querySelector('video');
+    if (vid) {
+      vid.pause();
+      if (v.poster) vid.poster = v.poster;
+      if (v.pre_url) el.dataset.pre = v.pre_url;
+      if (v.hls) { vid.dataset.hls = v.url; playHls(vid, v.url); }
+      else vid.src = el.querySelector('[data-end].on')?.dataset.end === 'pre' ? v.pre_url : v.url;
+      const dl = el.querySelectorAll('.dl a');
+      if (dl[0]) dl[0].href = `${v.url}&download=${v.name}-${key}.mp4`;
+      if (dl[1]) dl[1].href = `${v.pre_url}&download=${v.name}-${key}-pre.mp4`;
+      const m = el.querySelector('.master'); if (m) m.textContent = v.file;
+      const d = el.querySelector('h4 .dur'); if (d && v.duration) d.textContent = `${Math.floor(v.duration / 60)}:${String(Math.round(v.duration % 60)).padStart(2, '0')}`;
+    } else {
+      el.querySelector('img').src = v.url;
+      el.querySelectorAll('a[href]').forEach((a) => { a.href = v.url; });
+    }
+    if (el.dataset.kind === 'full') { // chapter times differ between cuts
+      const pre = el.closest('article').querySelector('.yt-desc[data-texts]'), t = pre && JSON.parse(pre.dataset.texts)[key];
+      if (t) { pre.textContent = t; pre.closest('.item').querySelector('.copy').dataset.copy = t; }
+    }
+  }
+
   function paint() {
     document.querySelectorAll('.item[data-id]').forEach((el) => {
       const row = state[el.dataset.id] || {};
       el.dataset.status = row.status || 'none';
-      el.querySelectorAll('.vote button').forEach((b) => b.classList.toggle('on', b.dataset.v === row.status));
+      const vs = versions(el);
+      if (vs && row.style && row.style !== el.dataset.painted) { el.dataset.painted = row.style; showVersion(el, row.style); } // open on the version that was chosen
+      // with versions, "Approve" is lit only on the version that was approved
+      el.querySelectorAll('.vote button').forEach((b) => b.classList.toggle('on', b.dataset.v === row.status && (b.dataset.v !== 'yes' || !vs || picked(el, row) === shown(el))));
+      el.querySelectorAll('.vers button').forEach((b) => b.classList.toggle('chosen', row.status === 'yes' && b.dataset.ver === picked(el, row)));
       const ta = el.querySelector('textarea');
       if (document.activeElement !== ta) ta.value = row.notes || '';
       const by = el.querySelector('.by');
-      by.textContent = row.status ? `${LABEL[row.status]}${row.reviewer ? ' by ' + row.reviewer : ''} · ${new Date(row.updated_at).toLocaleString()}` : '';
+      by.textContent = row.status ? `${LABEL[row.status]}${vs && (row.status === 'yes' || row.style) ? ' (' + vs.find((v) => v.key === picked(el, row)).label + ')' : ''}${row.reviewer ? ' by ' + row.reviewer : ''} · ${new Date(row.updated_at).toLocaleString()}` : '';
       const p = row.posted || {}, NAMES = { youtube: 'YouTube', spotify: 'Spotify', tiktok: 'TikTok', meta: 'Facebook + Instagram' };
       el.querySelectorAll('.mark input[data-pf]').forEach((c) => { c.checked = ['posted', 'scheduled'].includes((p[c.dataset.pf] || {}).status); });
       const bits = Object.keys(NAMES).filter((k) => p[k]).map((k) => {
@@ -322,11 +373,14 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   document.querySelectorAll('.item[data-id]').forEach((el) => {
     el.querySelectorAll('.vote button').forEach((b) => b.addEventListener('click', () => {
       const cur = (state[el.dataset.id] || {}).status;
-      const status = cur === b.dataset.v ? null : b.dataset.v;
+      const vs = versions(el), row = state[el.dataset.id] || {};
+      const other = vs && b.dataset.v === 'yes' && cur === 'yes' && picked(el, row) !== shown(el); // approved, but in another version: switch to this one
+      const status = cur === b.dataset.v && !other ? null : b.dataset.v;
       // withdrawing approval also withdraws "Post now", so approving again later doesn't post on the spot
       const { force, ...posted } = (state[el.dataset.id] || {}).posted || {};
-      save(el, force && status !== 'yes' ? { status, posted } : { status });
+      save(el, { status, ...(vs ? { style: shown(el) } : {}), ...(force && status !== 'yes' ? { posted } : {}) });
     }));
+    el.querySelectorAll('.vers button').forEach((b) => b.addEventListener('click', () => { showVersion(el, b.dataset.ver); paint(); }));
     const ta = el.querySelector('textarea');
     ta.addEventListener('change', () => save(el, { notes: ta.value }));
     const dateInput = el.querySelector('.post-date');
@@ -391,8 +445,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   const hlsVideos = document.querySelectorAll('video[data-hls]');
   if (hlsVideos.length) {
     const attach = () => hlsVideos.forEach((v) => {
-      if (window.Hls && Hls.isSupported()) { const h = new Hls(); h.loadSource(v.dataset.hls); h.attachMedia(v); }
-      else v.src = v.dataset.hls;
+      playHls(v, v.dataset.hls);
     });
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
@@ -428,7 +481,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   }
   tally();
 
-  fetch(SB_URL + '?clip_id=like.haftara:*&select=clip_id,status,notes,reviewer,updated_at,posted,post_date', { headers: H })
+  fetch(SB_URL + '?clip_id=like.haftara:*&select=clip_id,status,notes,reviewer,updated_at,posted,post_date,style', { headers: H })
     .then((r) => r.json())
     .then((rows) => { rows.forEach((r) => { state[r.clip_id] = r; }); paint(); setSync('Up to date'); })
     .catch(() => setSync('Couldn’t load saved choices.', true));
@@ -490,6 +543,10 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   .why { font-size: 0.9rem; margin: 0 0 0.4rem; }
   details { font-size: 0.85rem; margin: 0.3rem 0 0.6rem; }
   details p { margin: 0.4rem 0 0; line-height: 1.5; }
+  .vers { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0.3rem; }
+  .vers button { font: 700 0.78rem var(--font-sans); padding: 0.42rem 0.8rem; border: 1px solid var(--cream-dark); background: #fff; color: var(--text); border-radius: 6px; cursor: pointer; }
+  .vers button.on { background: #0f2b4f; border-color: #0f2b4f; color: #fff; }
+  .vers button.chosen::after { content: ' ✓'; }
   .vote { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
   .vote button { font: 700 0.8rem var(--font-sans); padding: 0.5rem 0.9rem; border: 1px solid var(--cream-dark); background: #fff; color: var(--text); border-radius: 99px; cursor: pointer; }
   .vote button[data-v=yes].on { background: #e7f1ea; border-color: #2f6b46; color: #2f6b46; }
