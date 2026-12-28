@@ -13,10 +13,10 @@ Name the file `Haftarat <Parasha> <Year> - <Title>.mp4` (`<Title> _ Haftarat <Pa
   "A Touching Story" plays under the cards, ducks when he starts speaking and fades out a few seconds in. It comes back
   ducked about 16 seconds before the end, then rises over the closing card. You get a 1080p master for YouTube and a
   720p review copy for the approval page.
-- **Reels, 9:16:** the hook stays in a band at the top all the way through (with the author underneath when the hook is a
-  quote: `credit` in picks.json), captions run under the hook with the spoken word in gold, and his face sits in a clear
-  1080×1080 window (nothing over it). The bottom ~400px is left empty, because YouTube/TikTok/Instagram put their title,
-  channel name and comment bar there. Music plays quietly, ducked under his voice.
+- **Reels, 9:16:** the parasha's name (large, gold) and the hook stay at the top all the way through (with the author underneath when
+  the hook is a quote: `credit` in picks.json), captions run with the spoken word in gold, and nothing covers his face. All text, his face
+  and the end cards stay inside `brand.SAFE_*`: the strictest margins across Instagram, Facebook, YouTube Shorts and TikTok (288px top,
+  672px bottom, 192px on the right where the buttons are). `safezone.py <video>` checks every caption and card; run it after layout changes. Music plays quietly, ducked under his voice.
   Each reel ends on a card sending viewers to the full class on YouTube, Spotify or the app.
 
 ## How the reels are picked
@@ -54,7 +54,14 @@ An item in `approvals.json` can carry `versions` (first = default). `/approve` s
 version on screen** in `dweck_reel_picks.style`, and `poster.py` uses that version's `file` (and, for the full episode, that version's chapters:
 the description's `texts`).
 
-- `versions.py reels <video>`: each pick in both looks, classic band and "cinema" (4:3 picture over a blurred background, captions below), no music.
+- `versions.py reels <video>`: each pick in both looks, classic (navy) and "expanded" (the room continues above and below him), no music.
+  The expanded look needs a plate from Descript, `work/<slug>/expand/<id>-expanded.mp4`:
+  1. `versions.py reels` writes the clean clip `expand/<id>-43.mp4`. Import it into a 1080×1920 Descript composition, set the layer to X 540, Y 1005, W 1080.
+  2. In the Descript app: Transform → Expand the Frame (Underlord and the MCP can't run it). It costs about 5 AI credits per second.
+     To halve that, speed the clip up 2× first; `expanded_reel` notices and slows the plate down again.
+  3. Export 1080p as the plate. Descript redraws him slightly, so the real footage always goes back on top, aligned automatically.
+  4. Check every moment his hands move: Descript invents hands. Fix with `patch` in picks.json (see `patch_plate`; use a piece expanded at normal
+     speed, or a hands-down moment) and `raise` (hides a stray fingertip at the seam).
 - `versions.py stills <video>` / `epic <video>`: the epic full cut, from `work/<slug>/epic.json` (cold open lines, chapters, source panels, closer framing; times in class seconds). Check the stills before the long render.
 - `prerelease.py <reel>`: the coming-Wednesday ending, for each no-music file.
 - `publish_versions.py <video>`: uploads and writes `approvals.json` from `work/<slug>/publish.json`; it doesn't commit.

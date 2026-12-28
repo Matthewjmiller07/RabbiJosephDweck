@@ -12,7 +12,7 @@ CTA = "Follow now so you don't miss it"
 
 
 def card(day="Wednesday"):
-    path = os.path.join(HERE, "work", "card-reel-end-pre.mp4" if day == "Wednesday" else f"card-reel-end-pre-{day.lower()}.mp4")
+    path = os.path.join(HERE, "work", f"card-reel-end-safe-pre-{day.lower()}.mp4")
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         brand.render(brand.ReelEndCard(cta=CTA, coming=("The full Parasha class", f"is out this {day}")), path, brand.REEL_W, brand.REEL_H)

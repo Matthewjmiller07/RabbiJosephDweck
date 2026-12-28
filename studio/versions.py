@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Alternative versions of an episode's videos, offered next to the standard ones on /approve (one card, a version switcher).
 
-  Reels, "cinema" look: his 4:3 picture (smaller than the standard square) between the hook and the captions, over a soft,
-  darkened copy of the same shot. No navy box, no music. Same end cards as the standard look.
+  Reels, "expanded" look: his real 4:3 picture, with the room continued above and below it by Descript's Expand the Frame (run in the
+  Descript app; see README), the parasha's name large at the top and captions over his shirt. Everything is inside brand.SAFE_*. No music.
 
   Full episode, "epic" cut: a cold open with his strongest lines, then the usual opening, the class with source panels, art,
   chapter titles and a closer second framing, and the closing card. What goes where is in work/<slug>/epic.json (times in class seconds).
@@ -16,6 +16,7 @@ import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import brand, produce  # noqa: E402
+import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 from produce import (CARD_VOL, DUCK, MUSIC, MUSIC_END, STEREO, UNDER_VOL, XF, XF_END, caption_states, clean_words, duration,  # noqa: E402
                      env, face_x, log, pick_span, run, silence, splice_source)
@@ -33,70 +34,121 @@ def shadowed(img, blur=10, strength=2.0):
     return out
 
 
-# ───────── reels · cinema look ─────────
+# ───────── reels · expanded look ─────────
 RW, RH = brand.REEL_W, brand.REEL_H
-CW_Y, CW_H = 470, 810       # his picture: 1080×810 (4:3)
-CCAP_Y = 1396               # centre of the captions; everything stays above the bottom 400px (platform UI)
+EX_Y, EX_H = 600, 810       # his picture: 1080×810 (4:3); Descript's Expand the Frame paints the room above and below it
+ECAP_Y = 1172               # centre of the captions, over his shirt, ending above brand.SAFE_B
 
 
-class CinemaChrome:
-    def __init__(self, hook, credit=None):
+def ramp(y0, y1, a0, a1):
+    """Warm dark layer whose opacity runs from a0 (at y0 and beyond) to a1 (at y1 and beyond)."""
+    y = np.clip((np.arange(RH) - y0) / (y1 - y0), 0, 1)
+    a = (a0 + (a1 - a0) * (3 * y ** 2 - 2 * y ** 3)).astype(np.uint8)
+    im = Image.new("RGBA", (RW, RH), (16, 14, 12, 0))
+    im.putalpha(Image.fromarray(np.repeat(a[:, None], RW, 1)))
+    return im
+
+
+class ExpandedChrome:
+    def __init__(self, hook, credit=None, parasha=None):
         im = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
-        def put(layer, y):
+        for layer, y in brand.reel_header(hook, parasha, credit):
             im.alpha_composite(layer, ((RW - layer.width) // 2, int(y - layer.height / 2)))
-        put(brand.seal_img(84), 82)
-        put(brand.text_img(brand.SERIES + "  ·  " + brand.SUBSERIES, brand.font("Lato-700", 21), brand.GOLD, 0.26), 158)
-        size = 76 if max(map(len, hook)) <= 22 else 68
-        for i, ln in enumerate(hook[:2]):
-            put(brand.text_img(ln, brand.fit_font(ln, "Marcellus", size, RW - 110), brand.WHITE, 0.01), 252 + i * 92)
-        if credit:
-            put(brand.text_img("— " + credit.upper(), brand.font("Lato-700", 24), brand.GOLD, 0.2), 424)
-        self.base = shadowed(im)
-        for y in (CW_Y - 2, CW_Y + CW_H):
-            self.base.alpha_composite(brand.rule_img(RW, brand.GOLD, 2), (0, y - 4))
-        self.font = brand.font("Marcellus", 58)
+        self.base = ramp(400, 650, 118, 0)
+        band = np.minimum(np.asarray(ramp(1040, 1140, 0, 125))[..., 3], np.asarray(ramp(1215, 1400, 125, 0))[..., 3])  # only behind the captions
+        dark = Image.new("RGBA", (RW, RH), (16, 14, 12, 0))
+        dark.putalpha(Image.fromarray(band))
+        self.base.alpha_composite(dark)
+        self.base.alpha_composite(shadowed(im, 12, 2.4))
 
     def frame(self, words=None, active=-1):
-        if not words:
-            return self.base.copy()
-        t = Image.new("RGBA", (RW, 260), (0, 0, 0, 0))
-        d, f = ImageDraw.Draw(t), self.font
-        lines, cur = [], []
-        for i, w in enumerate(words):
-            if cur and d.textlength(" ".join(x for _, x in cur) + " " + w, font=f) > RW - 130:
-                lines.append(cur); cur = []
-            cur.append((i, w))
-        lines.append(cur)
-        sp, y = d.textlength(" ", font=f), 130 - len(lines) * 38
-        for ln in lines:
-            x = (RW - sum(d.textlength(w, font=f) for _, w in ln) - sp * (len(ln) - 1)) / 2
-            for i, w in ln:
-                d.text((x, y), w, font=f, fill=(brand.GOLD if i == active else brand.WHITE) + (255,))
-                x += d.textlength(w, font=f) + sp
-            y += 76
         im = self.base.copy()
-        im.alpha_composite(shadowed(t), (0, CCAP_Y - 130))
+        if words:
+            t = Image.new("RGBA", (RW, 260), (0, 0, 0, 0))
+            brand.draw_caption(t, words, active, 130, 54, brand.WHITE, 2 * (brand.SAFE_R - RW // 2))
+            im.alpha_composite(shadowed(t, 12, 2.4), (0, ECAP_Y - 130))
         return im
 
 
-def cinema_reel(src, work, out_dir, slug, pick, words, endcard):
-    rid = pick["id"]
-    out = os.path.join(out_dir, f"{slug}-reel-{rid}-cinema-nomusic.mp4")
-    if os.path.exists(out):
-        return out
+def expand_clip(src, work, pick, words):
+    """The clean 4:3 clip that goes into Descript: work/<slug>/expand/<id>-43.mp4. Returns (path, words on its timeline, duration)."""
     if pick.get("segments"):
-        src, inside, b = splice_source(src, words, pick, work)
+        s, inside, b = splice_source(src, words, pick, work)
         a = 0.0
     else:
-        a, b, inside = pick_span(words, pick)
-    cx = int(pick["crop_x"]) if "crop_x" in pick else face_x(src, a, b, work)  # left edge of a 1080 window centred on him
-    x43 = max(0, min(480, cx - 180))
-    ws = clean_words([{**w, "a": w["a"] - a, "b": w["b"] - a} for w in inside], pick.get("fixes", []))
-    sd = b - a
+        s, (a, b, inside) = src, pick_span(words, pick)
+    out = os.path.join(work, "expand", f"{pick['id']}-43.mp4")
+    if not os.path.exists(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        cx = int(pick["crop_x"]) if "crop_x" in pick else face_x(s, a, b, work)  # left edge of a 1080 window centred on him
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", s, "-vf",
+             f"crop=1440:1080:{max(0, min(480, cx - 180))}:0,fps={FPS},setsar=1", "-c:v", "libx264", "-crf", "14", "-preset", "fast",
+             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
+    return out, [{**w, "a": w["a"] - a, "b": w["b"] - a} for w in inside], b - a
+
+
+def align_plate(clip, plate, ratio=1.0):
+    """Descript re-renders him a touch larger and shifted. Find where the real clip sits in its picture: (width, height, x, y).
+    ratio: the plate's speed (2.0 = it was expanded at double speed)."""
+    def gray(f, t, w, h):
+        b = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", f, "-frames:v", "1", "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+        return np.frombuffer(b, np.uint8).reshape(h, w)
+    n = duration(clip)
+    pairs = [(Image.fromarray(gray(clip, n * k, 1440, 1080)), gray(plate, n * k / ratio, RW, RH).astype(float)) for k in (0.2, 0.5, 0.8)]
+    yy, xx = np.arange(170, 520, 3), np.arange(180, 900, 3)
+
+    def cost(s, x, y):
+        w, h = round(RW * s), round(EX_H * s)
+        return sum(np.abs(small(i, w, h)[np.ix_(yy - y + EX_Y, xx - x)] - e[np.ix_(yy + EX_Y, xx)]).mean() for i, (_, e) in enumerate(pairs)), w, h, x, y
+    memo = {}
+
+    def small(i, w, h):
+        if (i, w) not in memo:
+            memo[i, w] = np.asarray(pairs[i][0].resize((w, h), Image.LANCZOS)).astype(float)
+        return memo[i, w]
+    best = min(cost(s, x, y) for s in np.arange(0.98, 1.05, 0.005) for x in range(-28, 29, 4) for y in range(EX_Y - 32, EX_Y + 33, 4))
+    s0 = best[1] / RW
+    best = min(cost(s, x, y) for s in np.arange(s0 - 0.005, s0 + 0.0051, 0.001) for x in range(best[3] - 5, best[3] + 6) for y in range(best[4] - 5, best[4] + 6))
+    log(f"plate match: error {best[0] / 3:.1f}, {best[1]}x{best[2]} at {best[3]},{best[4]}")
+    return best[1:]
+
+
+def patch_plate(plate, patches, ratio=1.0):
+    """Descript draws hands badly. Cover those moments of the plate: [[start, end, from], …] in reel seconds, where `from` is either a time
+    in the same plate with his hands down, or the path of another plate (its first frame lands on `start`; only its lower part is used).
+    `from` equal to `start` keeps the same moment but without frame blending, which smears a fast hand."""
+    cmd, fc, lab = ["ffmpeg", "-v", "error", "-y", "-i", plate], f"[0:v]setpts=PTS*{ratio},{'minterpolate=fps=30:mi_mode=blend' if ratio > 1 else 'fps=30'},scale={RW}:{RH},format=yuv420p[b0];", "b0"
+    for i, (a, b, frm) in enumerate(patches):
+        L, other = b - a, isinstance(frm, str)
+        cmd += ["-i", os.path.join(os.path.dirname(plate), frm)] if other else ["-ss", f"{frm / ratio:.3f}", "-t", f"{L / ratio + 0.1:.3f}", "-i", plate]
+        slow = "" if other or ratio == 1 else f"setpts=PTS*{ratio}," + ("" if frm == a else "minterpolate=fps=30:mi_mode=blend,")
+        fc += (f"[{i + 1}:v]{slow}fps=30,trim=0:{L:.3f},scale={RW}:{RH},crop={RW}:{RH - 1000}:0:1000,format=yuva420p,"
+               f"fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st={L - 0.3:.3f}:d=0.3:alpha=1,setpts=PTS+{a:.3f}/TB[p{i}];"
+               f"[{lab}][p{i}]overlay=0:1000:eof_action=pass[b{i + 1}];")
+        lab = f"b{i + 1}"
+    out = plate[:-4] + "-patched.mp4"
+    run(cmd + ["-filter_complex", fc.rstrip(";"), "-map", f"[{lab}]", "-an", "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-pix_fmt", "yuv420p", out])
+    return out
+
+
+def expanded_reel(src, work, out_dir, slug, pick, words, endcard, parasha):
+    """His real picture, untouched, over the Descript-expanded room (work/<slug>/expand/<id>-expanded.mp4, 9:16, same timeline),
+    with a soft seam between the two."""
+    rid = pick["id"]
+    out = os.path.join(out_dir, f"{slug}-reel-{rid}-expanded-nomusic.mp4")
+    if os.path.exists(out):
+        return out
+    clip, inside, sd = expand_clip(src, work, pick, words)
+    plate = os.path.join(work, "expand", f"{rid}-expanded.mp4")
+    if not os.path.exists(plate):
+        log(f"expanded reel {rid}: no Descript plate yet ({plate}), skipped")
+        return None
+    ws = clean_words(inside, pick.get("fixes", []))
     total = sd - 0.5 + brand.ReelEndCard.dur
-    d = os.path.join(work, "cinema-" + rid)
+    d = os.path.join(work, "expanded-" + rid)
     os.makedirs(d, exist_ok=True)
-    chrome, seq, t = CinemaChrome(pick["hook"], pick.get("credit")), [], 0.0
+    chrome, seq, t = ExpandedChrome(pick["hook"], pick.get("credit"), parasha), [], 0.0
 
     def add(t0, t1, img):
         p = os.path.join(d, f"c{len(seq):04d}.png")
@@ -115,21 +167,40 @@ def cinema_reel(src, work, out_dir, slug, pick, words, endcard):
     lst = os.path.join(d, "chrome.txt")
     with open(lst, "w") as f:
         f.write("".join(f"file '{p}'\nduration {dd:.3f}\n" for p, dd in seq) + f"file '{seq[-1][0]}'\n")
-    fc = (f"[0:v]fps={FPS},setsar=1,split[a][b];"
-          f"[a]crop=608:1080:{max(0, min(1312, cx + 236))}:0,scale=136:240,gblur=sigma=16,scale={RW}:{RH}:flags=bicubic,"
-          f"eq=brightness=-0.30:saturation=0.9:contrast=0.7,colorbalance=rs=-0.06:bs=0.10:rm=-0.05:bm=0.08[bg];"
-          f"[b]crop=1440:1080:{x43}:0,scale=1080:810:flags=lanczos,eq=contrast=1.04:saturation=1.04[fg];"
-          f"[bg][fg]overlay=0:{CW_Y}[v0];[1:v]fps={FPS},format=rgba[ch];[v0][ch]overlay=0:0:shortest=1,format=yuv420p,setsar=1,settb=AVTB[v1];"
+    slow = round(sd / duration(plate))  # 2 = expanded at double speed to save credits: only the room and the shirt's hem come from it
+    fw, fh, fx, fy = align_plate(clip, plate, slow)
+    if pick.get("patch"):
+        plate, slow = patch_plate(plate, pick["patch"], slow), 1
+    feather = Image.new("L", (fw, fh), 255)
+    for i in range(48):
+        for yy in (i, fh - 1 - i):
+            feather.paste(round(255 * i / 48), (0, yy, fw, yy + 1))
+    if fx > 0 or fx + fw < RW:  # his picture stops short of a side: soften that edge too
+        for i in range(48):
+            for xx in ([i] if fx > 0 else []) + ([fw - 1 - i] if fx + fw < RW else []):
+                feather.paste(Image.eval(feather.crop((xx, 0, xx + 1, fh)), lambda v, i=i: v * i // 48), (xx, 0))
+    mask = os.path.join(d, "mask.png")
+    feather.save(mask)
+    # "raise": [[start, end], …]: moments when a fingertip pokes into the bottom of the real picture; the plate covers its last 100px
+    lift, lab = "", "v0"
+    for i, (a, b) in enumerate(pick.get("raise", [])):
+        lift += (f"[3:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS,fps={FPS},crop={RW}:200:0:1310,format=yuva420p,"
+                 f"geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,Y/36)',fade=t=in:st=0:d=0.25:alpha=1,"
+                 f"fade=t=out:st={b - a - 0.25:.3f}:d=0.25:alpha=1,setpts=PTS+{a:.3f}/TB[r{i}];[{lab}][r{i}]overlay=0:1310:eof_action=pass[w{i}];")
+        lab = f"w{i}"
+    fc = (f"[3:v]setpts=PTS*{slow},{'minterpolate=fps=30:mi_mode=blend' if slow > 1 else 'fps=30'},scale={RW}:{RH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1[bg];"
+          f"[0:v]fps={FPS},scale={fw}:{fh}:flags=lanczos,setsar=1,format=yuva420p[f0];[4:v]format=gray,fps={FPS}[m];[f0][m]alphamerge[fg];"
+          f"[bg][fg]overlay={fx}:{fy}:shortest=1[v0];{lift}[1:v]fps={FPS},format=rgba[ch];[{lab}][ch]overlay=0:0:shortest=1,format=yuv420p,setsar=1,settb=AVTB[v1];"
           f"[2:v]fps={FPS},setsar=1,format=yuv420p,settb=AVTB[end];[v1][end]xfade=transition=fade:duration=0.5:offset={sd - 0.5:.3f}[v];"
           f"[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,afade=t=in:d=0.04,afade=t=out:st={sd - 0.35:.3f}:d=0.35,"
           f"apad=whole_dur={total:.3f},alimiter=limit=0.95[au]")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{sd:.3f}", "-i", src, "-f", "concat", "-safe", "0", "-i", lst, "-i", endcard,
-         "-filter_complex", fc, "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", f"{total:.3f}", out + ".tmp.mp4"])
+    run(["ffmpeg", "-v", "error", "-y", "-i", clip, "-f", "concat", "-safe", "0", "-i", lst, "-i", endcard, "-i", plate,
+         "-loop", "1", "-i", mask, "-filter_complex", fc, "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", f"{total:.3f}", out + ".tmp.mp4"])
     os.replace(out + ".tmp.mp4", out)
     for p, _ in seq:
         os.remove(p)
-    log(f"cinema reel {rid}: {sd:.1f}s speech")
+    log(f"expanded reel {rid}: {sd:.1f}s speech")
     return out
 
 
@@ -369,15 +440,15 @@ def main():
         print(build_epic(src, work, out_dir, parasha, title))
     elif what == "reels":
         only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
-        words, endcard = json.load(open(os.path.join(work, "words.json"))), os.path.join(work, "card-reel-end.mp4")
+        words, endcard = json.load(open(os.path.join(work, "words.json"))), os.path.join(work, "card-reel-end-safe.mp4")
         if not os.path.exists(endcard):
-            brand.render(brand.ReelEndCard(), endcard, RW, RH)
+            brand.render(brand.ReelEndCard(parasha=brand.short_parasha(parasha)), endcard, RW, RH)
         for p in json.load(open(os.path.join(work, "picks.json"))):
             if only and p["id"] not in only:
                 continue
             if not os.path.exists(os.path.join(out_dir, f"{slug}-reel-{p['id']}-nomusic.mp4")):
-                produce.build_reel(src, work, out_dir, slug, p, words, endcard, only_nomusic=True)
-            cinema_reel(src, work, out_dir, slug, p, words, endcard)
+                produce.build_reel(src, work, out_dir, slug, p, words, endcard, only_nomusic=True, parasha=brand.short_parasha(parasha))
+            expanded_reel(src, work, out_dir, slug, p, words, endcard, brand.short_parasha(parasha))
 
 
 if __name__ == "__main__":

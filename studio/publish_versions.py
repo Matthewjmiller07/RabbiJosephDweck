@@ -17,8 +17,8 @@ from produce import SITE, clean_words, duration, log, pick_span, poster  # noqa:
 
 FULLS = [("epic", "Epic cut", "Opens cold on his strongest lines, then source verses, art and chapter titles on screen, and closer framing at key moments.", "-full-epic"),
          ("classic", "Classic cut", "The usual series look: opening cards, the class straight through, closing card.", "-full")]
-REELS = [("cinema", "Cinema look", "A wider, smaller picture over a soft blurred background, with captions below him.", "-cinema"),
-         ("classic", "Classic look", "The usual navy band, with captions above him.", "")]
+REELS = [("expanded", "Expanded look", "The room continues above and below him (Descript AI), with the parasha name large at the top.", "-expanded"),
+         ("classic", "Classic look", "Navy background, with captions above him.", "")]
 
 
 def main():

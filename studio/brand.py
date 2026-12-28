@@ -302,58 +302,42 @@ class ClosingCard:
 
 
 class ReelEndCard:
-    """9:16 end card: send viewers to the full class on YouTube, Spotify, or the app."""
+    """9:16 end card: send viewers to the full class on YouTube, Spotify, or the app. Everything sits inside the safe area."""
     dur = 6.5
 
-    def __init__(self, W=1080, H=1920, cta="Watch the full class", coming=None):
-        """coming=("line one", "line two"): pre-release version for reels that go out before the full episode. A large
-        "coming soon" headline replaces the title, and the tiles become follow links instead of "watch now"."""
+    def __init__(self, W=1080, H=1920, cta="Watch the full class", coming=None, parasha=None):
+        """parasha: its name, large, on the card. coming=("line one", "line two"): pre-release version for reels that go out before
+        the full episode. A large "coming soon" headline replaces the title, and the tiles become follow links instead of "watch now"."""
         self.bg = Backdrop(W, H, seed=5)
         self.W, self.H = W, H
-        self.coming = None
+        w = 2 * (SAFE_R - W // 2)  # centred, and clear of the buttons down the right-hand side
+        self.seal = Layer(seal_img(120))
+        self.glow = Layer(glow_img(seal_img(120), 14, GOLD, 0.7))
+        big = lambda s, size, col=WHITE: Layer(text_img(s, fit_font(s, "Marcellus", size, w - 10), col, 0.01), blur=True)
         if coming:
-            self.coming = [Layer(text_img("COMING SOON", font("Lato-700", 40), GOLD, 0.45))] + \
-                [Layer(text_img(ln, fit_font(ln, "Marcellus", 92, W - 140), WHITE, 0.01), blur=True) for ln in coming]
-        self.seal = Layer(seal_img(190))
-        self.glow = Layer(glow_img(seal_img(190), 18, GOLD, 0.7))
-        self.l1 = Layer(text_img("The Parasha with", font("Marcellus", 74), WHITE, 0.01), blur=True)
-        self.l2 = Layer(text_img("Rabbi Dweck", font("Marcellus", 96), WHITE, 0.01), blur=True)
-        self.series = Layer(text_img(SUBSERIES, font("Lato-700", 30), GOLD, 0.45))
+            self.head = [(Layer(text_img("COMING SOON", font("Lato-700", 34), GOLD, 0.45)), 462), (big(coming[0], 78), 545), (big(coming[1], 78), 635)]
+        elif parasha:
+            self.head = [(big(parasha.upper(), 124, GOLD), 490), (big("The Parasha with Rabbi Dweck", 50), 590),
+                         (Layer(text_img(SUBSERIES, font("Lato-700", 24), GOLD, 0.45)), 650)]
+        else:
+            self.head = [(big("The Parasha with", 64), 480), (big("Rabbi Dweck", 84), 565), (Layer(text_img(SUBSERIES, font("Lato-700", 26), GOLD, 0.45)), 645)]
         self.rule = Layer(rule_img(420))
-        self.cta = Layer(text_img(cta, font("Lato-700", 42), CREAM, 0.04))
-        self.tiles = [Layer(link_tile(k, a, b, 880, 170, icon=100, horizontal=True)) for k, a, b in LINKS]
+        self.cta = Layer(text_img(cta, fit_font(cta, "Lato-700", 40, w, 0.04), CREAM, 0.04))
+        self.tiles = [Layer(link_tile(k, a, b, w, 134, icon=84, horizontal=True)) for k, a, b in LINKS]
 
     def frame(self, t):
-        f = self.bg.frame(t + 9)
-        W = self.W
-        comp(f, self.glow, W / 2, 250, 0.5 * ease(prog(t, 0.3, 1.0)))
-        comp(f, self.seal, W / 2, 250, ease(prog(t, 0.1, 0.8)), shine=prog(t, 1.2, 1.2))
-        if self.coming:
-            label, *lines = self.coming
-            comp(f, label, W / 2, 450, ease(prog(t, 0.4, 0.8)))
-            for i, ln in enumerate(lines):
-                p = ease(prog(t, 0.5 + 0.15 * i, 0.9))
-                comp(f, ln, W / 2, 585 + i * 110 + 14 * (1 - p), p, focus=p)
-            comp(f, self.rule, W / 2, 800, ease(prog(t, 0.9, 0.8)))
-            comp(f, self.cta, W / 2, 880, ease(prog(t, 1.0, 0.8)))
-            for i, tile in enumerate(self.tiles):
-                p = ease(prog(t, 1.2 + 0.2 * i, 0.8))
-                comp(f, tile, W / 2 + 60 * (1 - p), 1050 + i * 205, p)
-            comp(f, Layer(text_img("RabbiJosephDweck.com", font("Lato-400", 30), CREAM, 0.18)), W / 2, 1800, 0.6 * ease(prog(t, 1.8, 0.8)))
-            return to_u8(f * (1 - ease_io(prog(t, self.dur - 0.9, 0.9))))
-        p = ease(prog(t, 0.3, 0.9))
-        comp(f, self.l1, W / 2, 470 + 14 * (1 - p), p, focus=p)
-        p = ease(prog(t, 0.45, 0.9))
-        comp(f, self.l2, W / 2, 565 + 14 * (1 - p), p, focus=p)
-        comp(f, self.series, W / 2, 668, ease(prog(t, 0.7, 0.8)))
-        comp(f, self.rule, W / 2, 720, ease(prog(t, 0.8, 0.8)))
-        comp(f, self.cta, W / 2, 830, ease(prog(t, 1.0, 0.8)))
+        f, W = self.bg.frame(t + 9), self.W
+        comp(f, self.glow, W / 2, 360, 0.5 * ease(prog(t, 0.3, 1.0)))
+        comp(f, self.seal, W / 2, 360, ease(prog(t, 0.1, 0.8)), shine=prog(t, 1.2, 1.2))
+        for i, (layer, y) in enumerate(self.head):
+            p = ease(prog(t, 0.3 + 0.15 * i, 0.9))
+            comp(f, layer, W / 2, y + 14 * (1 - p), p, focus=p)
+        comp(f, self.rule, W / 2, 700, ease(prog(t, 0.8, 0.8)))
+        comp(f, self.cta, W / 2, 755, ease(prog(t, 1.0, 0.8)))
         for i, tile in enumerate(self.tiles):
             p = ease(prog(t, 1.2 + 0.2 * i, 0.8))
-            comp(f, tile, W / 2 + 60 * (1 - p), 1010 + i * 205, p)
-        comp(f, Layer(text_img("RabbiJosephDweck.com", font("Lato-400", 30), CREAM, 0.18)), W / 2, 1800, 0.6 * ease(prog(t, 1.8, 0.8)))
-        out = ease_io(prog(t, self.dur - 0.9, 0.9))
-        return to_u8(f * (1 - out))
+            comp(f, tile, W / 2 + 60 * (1 - p), 873 + i * 151, p)
+        return to_u8(f * (1 - ease_io(prog(t, self.dur - 0.9, 0.9))))
 
 
 def render(card, out, W, H, dur=None):
@@ -369,60 +353,74 @@ def render(card, out, W, H, dur=None):
         raise RuntimeError("ffmpeg failed rendering " + out)
 
 
-# ───────── reel frame (static chrome around a square video window) ─────────
+# ───────── reel frame (static chrome around his picture) ─────────
 REEL_W, REEL_H = 1080, 1920
-# Face window: native-resolution 1080×1080 crop of the 16:9 source. Captions sit between the hook and the window, because
-# YouTube / TikTok / Instagram cover roughly the bottom 400px of a 9:16 video with the title, channel and comment bar.
-WIN_Y, WIN_H = 640, 1080
-CAP_Y = 528  # centre of the caption block
+# Safe area: the strictest published margins across Instagram, Facebook, YouTube Shorts and TikTok (288 top, 672 bottom, 192 on the
+# right). Text and his face stay inside it. The right margin matters from about SIDE_Y down, where the apps stack their buttons.
+SAFE_T, SAFE_B, SAFE_L, SAFE_R, SIDE_Y = 288, 1248, 65, 888, 760
+WIN_Y, WIN_H = 728, 810  # his picture: 1080×810 (4:3)
+CAP_Y = 652              # centre of the caption block
+
+
+def short_parasha(name):
+    """"Haftarat Shemot 2026" → "Shemot"."""
+    import re
+    return re.sub(r"^(Haftarat|Haftara|Parashat|Parasha)\s+|\s*\d{4}\s*$", "", name).strip()
+
+
+def reel_header(hook, parasha=None, credit=None):
+    """[(sprite, y)] for the top of a reel, from SAFE_T down to about y=590: series line, the parasha's name (large, gold), the hook."""
+    out = [(text_img("RABBI DWECK  ·  " + SUBSERIES, font("Lato-700", 24), WHITE, 0.26), 306)]
+    if parasha:
+        out.append((text_img(parasha.upper(), fit_font(parasha.upper(), "Marcellus", 118, REEL_W - 200, 0.06), GOLD, 0.06), 384))
+    size, lh, y = (52, 60, 476) if credit else (60, 70, 488)
+    size = min(fit_font(ln, "Marcellus", size, REEL_W - 170).size for ln in hook[:2])  # both lines the same size
+    for i, ln in enumerate(hook[:2]):
+        out.append((text_img(ln, font("Marcellus", size), WHITE, 0.01), y + i * lh))
+    if credit:
+        out.append((text_img("— " + credit.upper(), font("Lato-700", 25), WHITE, 0.18), y + 2 * lh - 12))
+    return out
+
+
+def draw_caption(img, words, active, cy, size, color=CREAM, maxw=REEL_W - 190):
+    """Caption block centred on cy, wrapped to maxw, the spoken word in gold."""
+    d, f = ImageDraw.Draw(img), font("Marcellus", size)
+    lines, cur = [], []
+    for i, w in enumerate(words):
+        if cur and d.textlength(" ".join(x for _, x in cur) + " " + w, font=f) > maxw:
+            lines.append(cur); cur = []
+        cur.append((i, w))
+    lines.append(cur)
+    if len(lines) == 2:  # even the two lines out, so no word is left alone on the second
+        ws, width = lines[0] + lines[1], lambda ln: d.textlength(" ".join(w for _, w in ln), font=f)
+        k = min(range(1, len(ws)), key=lambda k: max(width(ws[:k]), width(ws[k:])))
+        lines = [ws[:k], ws[k:]]
+    sp, lh = d.textlength(" ", font=f), round(size * 1.24)
+    y = cy - len(lines) * lh / 2
+    for ln in lines:
+        x = (img.width - sum(d.textlength(w, font=f) for _, w in ln) - sp * (len(ln) - 1)) / 2
+        for i, w in ln:
+            d.text((x, y), w, font=f, fill=(GOLD if i == active else color) + (255,))
+            x += d.textlength(w, font=f) + sp
+        y += lh
 
 
 class ReelChrome:
-    """Top band: seal, series, the hook (on screen the whole reel), the quote's author if the hook quotes someone; then
-    the captions; then the face window, which stays clear. Nothing important in the bottom ~400px (platform UI)."""
+    """Classic look: parasha, hook and captions on navy, then his picture, which stays clear. All inside the safe area."""
 
-    def __init__(self, hook_lines, credit=None):
-        bg = Backdrop(REEL_W, REEL_H, seed=21)
-        self.base = bg.frame(0.0, light=0.6)
-        top = [(Layer(seal_img(84)), 70, 1.0),
-               (Layer(text_img(SERIES + "  ·  " + SUBSERIES, font("Lato-700", 21), GOLD, 0.26)), 152, 1.0)]
-        size = 66 if max(len(l) for l in hook_lines) <= 24 else 58
-        y = 276
-        for i, ln in enumerate(hook_lines[:2]):
-            f_ = fit_font(ln, "Marcellus", size, REEL_W - 120)
-            y = 236 + i * 84 if len(hook_lines) > 1 else 276
-            top.append((Layer(text_img(ln, f_, WHITE, 0.01)), y, 1.0))
-        if credit:
-            top.append((Layer(text_img("— " + credit.upper(), font("Lato-700", 24), GOLD, 0.2)), y + 70, 1.0))
-        for layer, y, op in top:
-            comp(self.base, layer, REEL_W / 2, y, op)
+    def __init__(self, hook_lines, credit=None, parasha=None):
+        self.base = Backdrop(REEL_W, REEL_H, seed=21).frame(0.0, light=0.6)
+        self.cap = (CAP_Y + 11, 42) if credit else (CAP_Y, 48)  # centre, size: a credit line needs room above the captions
+        for img, y in reel_header(hook_lines, parasha, credit):
+            comp(self.base, Layer(img), REEL_W / 2, y)
         for y in (WIN_Y - 1, WIN_Y + WIN_H):
             comp(self.base, Layer(rule_img(REEL_W, GOLD, 2)), REEL_W / 2, y + 1, 0.9)
-        self.cap_font = font("Marcellus", 54)
 
     def frame(self, words=None, active=-1):
         """RGBA chrome with a transparent window; captions = list of words, active word in gold."""
-        f = self.base.copy()
-        img = Image.fromarray(to_u8(f)).convert("RGBA")
+        img = Image.fromarray(to_u8(self.base.copy())).convert("RGBA")
         if words:
-            d = ImageDraw.Draw(img)
-            lines, cur = [], []
-            for i, w in enumerate(words):
-                trial = " ".join(x for _, x in cur + [(i, w)])
-                if cur and d.textlength(trial, font=self.cap_font) > REEL_W - 140:
-                    lines.append(cur); cur = []
-                cur.append((i, w))
-            lines.append(cur)
-            lh = 72
-            y = CAP_Y - (len(lines) * lh) / 2 - 8
-            space = d.textlength(" ", font=self.cap_font)
-            for ln in lines:
-                total = sum(d.textlength(w, font=self.cap_font) for _, w in ln) + space * (len(ln) - 1)
-                x = (REEL_W - total) / 2
-                for i, w in ln:
-                    d.text((x, y), w, font=self.cap_font, fill=(GOLD if i == active else CREAM) + (255,))
-                    x += d.textlength(w, font=self.cap_font) + space
-                y += lh
+            draw_caption(img, words, active, *self.cap)
         a = np.asarray(img).copy()
         a[WIN_Y:WIN_Y + WIN_H, :, 3] = 0
         return Image.fromarray(a, "RGBA")

@@ -413,7 +413,7 @@ def caption_states(ws, dur):
     return states
 
 
-def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=False):
+def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=False, parasha=None):
     """Every reel is made twice: with the music (the main file) and without any (`-nomusic`, speech only)."""
     rid = pick["id"]
     out = os.path.join(out_dir, f"{slug}-reel-{rid}.mp4")
@@ -431,7 +431,7 @@ def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=Fals
     total = sd - 0.5 + brand.ReelEndCard.dur
     d = os.path.join(work, "reel-" + rid)
     os.makedirs(d, exist_ok=True)
-    chrome = brand.ReelChrome(pick["hook"], pick.get("credit"))
+    chrome = brand.ReelChrome(pick["hook"], pick.get("credit"), parasha)
     # chrome frames per caption state, concatenated (blank captions in the gaps)
     seq, t, n = [], 0.0, 0
     def add(t0, t1, img):
@@ -459,7 +459,7 @@ def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=Fals
     mlen = min(M, total)
     mv = env([(0, 0.0), (1.0, UNDER_VOL), (sd - 0.8, UNDER_VOL), (sd + 0.4, CARD_VOL), (mlen - 1.3, CARD_VOL), (mlen, 0.0)])
     fc = (
-        f"[0:v]crop=1080:1080:{crop_x}:0,fps={brand.FPS},setsar=1[sq];"
+        f"[0:v]crop=1440:1080:{max(0, min(480, crop_x - 180))}:0,scale=1080:810:flags=lanczos,fps={brand.FPS},setsar=1[sq];"
         f"color=c={NAVY_HEX}:s=1080x1920:r={brand.FPS}:d={sd:.3f}[base];"
         f"[base][sq]overlay=0:{brand.WIN_Y}:shortest=1[v0];"
         f"[1:v]fps={brand.FPS},format=rgba[ch];[v0][ch]overlay=0:0:shortest=1,format=yuv420p,setsar=1,settb=AVTB[v1];"
@@ -878,16 +878,16 @@ def main():
         reels = []
         if not args.skip_reels:
             picks = auto_picks(words, work, reel_count(parasha))
-            endcard = os.path.join(work, "card-reel-end.mp4")
+            endcard = os.path.join(work, "card-reel-end-safe.mp4")
             if picks and not os.path.exists(endcard):
                 log("rendering reel end card…")
-                brand.render(brand.ReelEndCard(), endcard, brand.REEL_W, brand.REEL_H)
+                brand.render(brand.ReelEndCard(parasha=brand.short_parasha(parasha)), endcard, brand.REEL_W, brand.REEL_H)
             only = set(filter(None, args.only.split(",")))
             for p in picks:
                 f = os.path.join(out_dir, f"{slug}-reel-{p['id']}.mp4")
                 nm = f[:-4] + "-nomusic.mp4"
                 if (only and p["id"] not in only or not only) and os.path.exists(f) and not os.path.exists(nm):
-                    reels.append(build_reel(src, work, out_dir, slug, p, words, endcard, only_nomusic=True))
+                    reels.append(build_reel(src, work, out_dir, slug, p, words, endcard, only_nomusic=True, parasha=brand.short_parasha(parasha)))
                     continue
                 if (only and p["id"] not in only or not only) and os.path.exists(f):
                     a, b, inside = pick_span(words, p)
@@ -895,7 +895,7 @@ def main():
                                   "text": " ".join(w["t"] for w in clean_words(inside, p.get("fixes", []))), "why": p.get("why", ""),
                                   "credit": p.get("credit")})
                     continue
-                reels.append(build_reel(src, work, out_dir, slug, p, words, endcard))
+                reels.append(build_reel(src, work, out_dir, slug, p, words, endcard, parasha=brand.short_parasha(parasha)))
             if reels:
                 ping(name, f"{len(reels)} reels rendered: " + "; ".join(" ".join(r["hook"]) for r in reels)[:150])
         full = None if args.skip_full else build_full(src, work, out_dir, parasha, title)
