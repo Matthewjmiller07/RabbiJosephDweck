@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import episodes from '../data/approvals.json';
+// Reel layouts to choose between (studio/looks.py), by episode slug. Kept apart from approvals.json so the pipeline never overwrites
+// them; votes save as "haftara:<slug>:look-<key>", which poster.py ignores (it isn't an item it can post).
+import looks from '../data/looks.json';
 
 // Each episode is written here by the Haftara studio pipeline (RJD Work/Haftara/studio/produce.py): the finished full
 // episode plus its reels. Decisions and notes save to Supabase dweck_reel_picks under clip ids "haftara:<slug>:<item>".
@@ -47,6 +50,31 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
               <p class="count">{full.length ? 'Full episode' : ''}{full.length && reels.length ? ' + ' : ''}{reels.length ? `${reels.length} reels` : ''}</p>
             </header>
             <div class="schedule" hidden></div>
+
+            {looks[ep.slug] && (
+              <>
+                <h4 class="sub" id="reel-look">Reel look: pick one</h4>
+                <p class="fine">{looks[ep.slug].note}</p>
+                <div class="reel-grid looks">
+                  <figure class="now">
+                    <video controls autoplay muted loop playsinline poster={`${looks[ep.slug].current}.jpg`} src={`${looks[ep.slug].current}.mp4`}></video>
+                    <figcaption class="fine"><strong>Now</strong> (for comparison)</figcaption>
+                  </figure>
+                  {looks[ep.slug].options.map((o) => (
+                    <div class="item reel" data-id={`haftara:${ep.slug}:look-${o.key}`} data-title={`Reel look ${o.label}`} data-url={`/reels/looks/${o.key}.mp4`} data-shiur={`${ep.parasha}: ${ep.title}`}>
+                      <video controls autoplay muted loop playsinline poster={`/reels/looks/${o.key}.jpg`} src={`/reels/looks/${o.key}.mp4`}></video>
+                      <div class="meta">
+                        <h4>{o.label}</h4>
+                        <p class="why">{o.note}</p>
+                        <div class="vote"><button data-v="yes">Approve</button><button data-v="maybe">Needs changes</button><button data-v="no">Reject</button></div>
+                        <textarea placeholder="Notes"></textarea>
+                        <p class="by"></p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
 
             {full.map((it) => (
               <div class="item full" data-kind="full" data-id={it.id} data-title={it.title} data-url={it.url} data-shiur={`${ep.parasha}: ${ep.title}`} data-versions={it.versions && JSON.stringify(versionsOf(it))}>
@@ -285,7 +313,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
       // clip numbers follow the dates; poster.py numbers them the same way
       const dated = reels.filter((el) => live(el) && dayOf(rowOf(el))).sort((a, b) => dayOf(rowOf(a)).localeCompare(dayOf(rowOf(b))) || a.dataset.id.localeCompare(b.dataset.id));
       const clipNo = new Map(dated.map((el, i) => [el, i + 1]));
-      const grid = art.querySelector('.reel-grid');
+      const grid = art.querySelector('.reel-grid:not(.looks)');
       if (grid) {
         const undated = reels.filter((el) => live(el) && !clipNo.has(el));
         const want = [...dated, ...undated, ...reels.filter((el) => !live(el))];
@@ -530,6 +558,8 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
   .thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
   .reel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
   .reel video { aspect-ratio: 9 / 16; }
+  .looks .now { margin: 0; padding: 1rem; }
+  .looks .now video { width: 100%; aspect-ratio: 9 / 16; border-radius: 8px; display: block; }
   .ends { display: flex; gap: 0.3rem; margin: 0.6rem 0 0; }
   .ends button { flex: 1; font: 700 0.75rem var(--font-sans); padding: 0.45rem 0.5rem; border: 1px solid var(--cream-dark); background: #fff; color: var(--text-light); border-radius: 99px; cursor: pointer; }
   .ends button.on { background: var(--cream); border-color: var(--gold); color: var(--text); }

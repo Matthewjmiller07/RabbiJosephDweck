@@ -1,0 +1,11 @@
+{
+  "haftarat-shemot-2026-speak-freely": {
+    "note": "The same nine seconds of Shemot in each layout (tap for sound). All use the real picture, with nothing AI-extended. Approve one, or say what to change. These are small previews made from the 720p copy, so the finished reels will be sharper.",
+    "current": "/reels/looks/current",
+    "options": [
+      { "key": "square", "label": "A · Square", "note": "A large square picture, close to the Vayhi reels. Captions above him, navy strip at the bottom." },
+      { "key": "tall", "label": "B · Tall", "note": "The picture runs to the bottom of the screen, with no blue block underneath. Captions above him." },
+      { "key": "full", "label": "C · Full screen", "note": "The most picture and the closest on his face. Small header, large captions low over his shirt." }
+    ]
+  }
+}
