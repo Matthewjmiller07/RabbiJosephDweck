@@ -394,7 +394,7 @@ def build_epic(src, work, out_dir, parasha, title):
     # ── picture
     Z = cfg.get("zoom", 1.14)
     zw, zh = int(W * Z / 2) * 2, int(H * Z / 2) * 2
-    zoom = f"scale={zw}:{zh},crop={W}:{H}:{(zw - W) // 2}:{int((zh - H) * 0.3)},setsar=1"
+    zoom = f"scale={zw}:{zh},crop={W}:{H}:{(zw - W) // 2}:0,setsar=1"  # from the top edge: never cut off his head
     grade = "eq=contrast=1.05:saturation=1.05"
     base = f"fps={FPS},scale={W}:{H},setsar=1"
     cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
