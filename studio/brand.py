@@ -16,6 +16,7 @@ SUBSERIES = "HAFTARA SERIES"
 LINKS = [("youtube", "YouTube", "Rabbi Joseph Dweck"),
          ("spotify", "Spotify", "The Parasha with Rabbi Dweck"),
          ("app", "The App", "RabbiJosephDweck.com/app")]
+NEWS_URL = "rabbijosephdweck.netlify.app/newsletter"  # redirects to the sign-up form (public/_redirects)
 
 
 # ───────── helpers ─────────
@@ -153,11 +154,47 @@ def icon_img(kind, size):
         for i, (y, w, th) in enumerate([(0.33, 0.62, 0.075), (0.5, 0.52, 0.062), (0.65, 0.42, 0.05)]):
             box = [s * (0.5 - w / 2), s * y, s * (0.5 + w / 2), s * (y + 0.32)]
             d.arc(box, 200, 340, fill=(0, 0, 0, 255), width=int(s * th))
+    elif kind == "newsletter":  # gold tile, navy envelope
+        d.rounded_rectangle([0, 0, s, s], radius=s * 0.22, fill=GOLD + (255,))
+        x0, y0, x1, y1 = s * 0.19, s * 0.28, s * 0.81, s * 0.72
+        d.rounded_rectangle([x0, y0, x1, y1], radius=s * 0.04, outline=NAVY_DEEP + (255,), width=int(s * 0.05))
+        d.line([(x0 + s * 0.03, y0 + s * 0.04), (s * 0.5, s * 0.54), (x1 - s * 0.03, y0 + s * 0.04)], fill=NAVY_DEEP + (255,), width=int(s * 0.05), joint="curve")
     else:  # app: cream tile with the maroon seal
         d.rounded_rectangle([0, 0, s, s], radius=s * 0.22, fill=CREAM + (255,))
         seal = Image.open(os.path.join(HERE, "brand", "seal.png")).convert("RGBA").resize((int(s * 0.8), int(s * 0.8)), Image.LANCZOS)
         img.alpha_composite(seal, (int(s * 0.1), int(s * 0.1)))
     return img.resize((size, size), Image.LANCZOS)
+
+
+def qr_tile(size):
+    """QR code for the newsletter sign-up, navy on a cream tile."""
+    import segno
+    q = [list(row) for row in segno.make("https://" + NEWS_URL, error="m", micro=False).matrix]
+    n = len(q)
+    cell = int(size * 0.84 / n)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * 0.06), fill=CREAM + (255,))
+    o = (size - n * cell) // 2
+    for y, row in enumerate(q):
+        for x, v in enumerate(row):
+            if v:
+                d.rectangle([o + x * cell, o + y * cell, o + (x + 1) * cell - 1, o + (y + 1) * cell - 1], fill=NAVY_DEEP + (255,))
+    return img
+
+
+def newsletter_banner(w, h):
+    """Wide newsletter tile for the 16:9 closing card, gold-edged so it leads, with the QR code at its right end."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=GOLD + (34,), outline=GOLD + (255,), width=3)
+    img.alpha_composite(icon_img("newsletter", 120), (48, (h - 120) // 2))
+    d.text((208, h / 2 - 78), "Get the weekly newsletter", font=font("Marcellus", 58), fill=WHITE + (255,))
+    d.text((210, h / 2 + 6), "The class, the Parasha Reader and questions for your Shabbat table", font=font("Lato-400", 29), fill=CREAM + (230,))
+    d.text((210, h / 2 + 48), "Scan, or use the link in the description", font=font("Lato-700", 27), fill=GOLD + (255,))
+    qr = qr_tile(h - 28)
+    img.alpha_composite(qr, (w - qr.width - 16, 14))
+    return img
 
 
 # ───────── background ─────────
@@ -256,9 +293,11 @@ def link_tile(kind, label, sub, w, h, icon=104, horizontal=False):
     ic = icon_img(kind, icon)
     fl, fs = font("Lato-700", 40 if horizontal else 42), font("Lato-400", 30 if horizontal else 28)
     if horizontal:
-        img.alpha_composite(ic, (36, (h - icon) // 2))
-        d.text((36 + icon + 32, h / 2 - 46), label, font=fl, fill=WHITE + (255,))
-        d.text((36 + icon + 32, h / 2 + 6), sub, font=fs, fill=CREAM + (200,))
+        img.alpha_composite(ic, (28, (h - icon) // 2))
+        x, k = 28 + icon + 28, min(1, h / 134)
+        fl, fs = font("Lato-700", round(40 * k)), min((fit_font(s, "Lato-400", round(30 * k), w - x - 20) for s in [sub] + [l[2] for l in LINKS]), key=lambda f: f.size)
+        d.text((x, h / 2 - 46 * k), label, font=fl, fill=WHITE + (255,))
+        d.text((x, h / 2 + 6 * k), sub, font=fs, fill=CREAM + (200,))
     else:
         img.alpha_composite(ic, ((w - icon) // 2, 48))
         for txt, f_, y, col in ((label, fl, 48 + icon + 34, WHITE + (255,)), (sub, fs, 48 + icon + 94, CREAM + (200,))):
@@ -268,7 +307,7 @@ def link_tile(kind, label, sub, w, h, icon=104, horizontal=False):
 
 
 class ClosingCard:
-    """16:9 closing card: seal, series, three destinations (YouTube, Spotify, the app)."""
+    """16:9 closing card: seal, series, the newsletter (with a QR code), and YouTube, Spotify, the app."""
     dur = 14.0
 
     def __init__(self, W, H):
@@ -279,7 +318,8 @@ class ClosingCard:
         self.kicker = Layer(text_img(SERIES + "  ·  " + SUBSERIES, font("Lato-700", 24), GOLD, 0.32))
         self.head = Layer(text_img("Keep learning", font("Marcellus", 88), WHITE, 0.01), blur=True)
         self.rule = Layer(rule_img(420))
-        self.tiles = [Layer(link_tile(k, a, b, 470, 300)) for k, a, b in LINKS]
+        self.news = Layer(newsletter_banner(1530, 250))
+        self.tiles = [Layer(link_tile(k, a, b, 490, 150, icon=88, horizontal=True)) for k, a, b in LINKS]
         self.site = Layer(text_img("RabbiJosephDweck.com", font("Lato-400", 26), CREAM, 0.18))
 
     def frame(self, t):
@@ -291,11 +331,11 @@ class ClosingCard:
         p = ease(prog(t, 0.7, 1.2))
         comp(f, self.head, W / 2, 360 + 16 * (1 - p), p, focus=p)
         comp(f, self.rule, W / 2, 432, ease(prog(t, 1.0, 1.0)))
-        gap = 60
-        x0 = W / 2 - (3 * 470 + 2 * gap) / 2 + 235
+        p = ease(prog(t, 1.2, 0.9))
+        comp(f, self.news, W / 2, 595 + 40 * (1 - p), p)
         for i, tile in enumerate(self.tiles):
-            p = ease(prog(t, 1.3 + 0.22 * i, 0.9))
-            comp(f, tile, x0 + i * (470 + gap), 670 + 40 * (1 - p), p)
+            p = ease(prog(t, 1.6 + 0.22 * i, 0.9))
+            comp(f, tile, W / 2 + (i - 1) * 520, 835 + 40 * (1 - p), p)
         comp(f, self.site, W / 2, H - 70, 0.6 * ease(prog(t, 2.2, 1.0)))
         out = ease_io(prog(t, self.dur - 1.4, 1.4))  # fade to black at the very end
         return to_u8(f * (1 - out))
@@ -323,7 +363,8 @@ class ReelEndCard:
             self.head = [(big("The Parasha with", 64), 480), (big("Rabbi Dweck", 84), 565), (Layer(text_img(SUBSERIES, font("Lato-700", 26), GOLD, 0.45)), 645)]
         self.rule = Layer(rule_img(420))
         self.cta = Layer(text_img(cta, fit_font(cta, "Lato-700", 40, w, 0.04), CREAM, 0.04))
-        self.tiles = [Layer(link_tile(k, a, b, w, 134, icon=84, horizontal=True)) for k, a, b in LINKS]
+        self.tiles = [Layer(link_tile(k, a, b, w, REEL_TILE_H, icon=72, horizontal=True)) for k, a, b in
+                      LINKS + [("newsletter", "Weekly newsletter", NEWS_URL)]]
 
     def frame(self, t):
         f, W = self.bg.frame(t + 9), self.W
@@ -336,7 +377,7 @@ class ReelEndCard:
         comp(f, self.cta, W / 2, 755, ease(prog(t, 1.0, 0.8)))
         for i, tile in enumerate(self.tiles):
             p = ease(prog(t, 1.2 + 0.2 * i, 0.8))
-            comp(f, tile, W / 2 + 60 * (1 - p), 873 + i * 151, p)
+            comp(f, tile, W / 2 + 60 * (1 - p), REEL_TILE_Y + i * REEL_TILE_STEP, p)
         return to_u8(f * (1 - ease_io(prog(t, self.dur - 0.9, 0.9))))
 
 
@@ -358,8 +399,11 @@ REEL_W, REEL_H = 1080, 1920
 # Safe area: the strictest published margins across Instagram, Facebook, YouTube Shorts and TikTok (288 top, 672 bottom, 192 on the
 # right). Text and his face stay inside it. The right margin matters from about SIDE_Y down, where the apps stack their buttons.
 SAFE_T, SAFE_B, SAFE_L, SAFE_R, SIDE_Y = 288, 1248, 65, 888, 760
-WIN_Y, WIN_H = 728, 810  # his picture: 1080×810 (4:3)
-CAP_Y = 652              # centre of the caption block
+# His picture: a band across the reel, cut from WIN_SRC source pixels of width, starting at the top of the source.
+WIN_Y, WIN_H, WIN_SRC = 612, 446, 1920
+WIN_SRC_H = round(WIN_H * WIN_SRC / REEL_W)
+CAP_Y, CAP_SIZE, CAP_W = 1169, 64, 2 * (SAFE_R - REEL_W // 2) - 8  # captions: large, on the navy below his picture, well clear of his face
+REEL_TILE_Y, REEL_TILE_STEP, REEL_TILE_H = 848, 114, 102  # links on the reel end card
 
 
 def short_parasha(name):
@@ -391,6 +435,8 @@ def draw_caption(img, words, active, cy, size, color=CREAM, maxw=REEL_W - 190):
             lines.append(cur); cur = []
         cur.append((i, w))
     lines.append(cur)
+    if len(lines) > 2 and size > 40:  # never more than two lines
+        return draw_caption(img, words, active, cy, size - 3, color, maxw)
     if len(lines) == 2:  # even the two lines out, so no word is left alone on the second
         ws, width = lines[0] + lines[1], lambda ln: d.textlength(" ".join(w for _, w in ln), font=f)
         k = min(range(1, len(ws)), key=lambda k: max(width(ws[:k]), width(ws[k:])))
@@ -406,11 +452,13 @@ def draw_caption(img, words, active, cy, size, color=CREAM, maxw=REEL_W - 190):
 
 
 class ReelChrome:
-    """Classic look: parasha, hook and captions on navy, then his picture, which stays clear. All inside the safe area."""
+    """Classic look: parasha, and hook on navy, his picture (which stays clear), then large captions under it. All inside the safe area.
+    Rabbi Dweck, December 2026: no small captions close to his face, and no AI-extended picture of him."""
 
     def __init__(self, hook_lines, credit=None, parasha=None):
         self.base = Backdrop(REEL_W, REEL_H, seed=21).frame(0.0, light=0.6)
-        self.cap = (CAP_Y + 11, 42) if credit else (CAP_Y, 48)  # centre, size: a credit line needs room above the captions
+        self.cap = (CAP_Y, CAP_SIZE, CREAM, CAP_W)
+        comp(self.base, Layer(seal_img(230)), REEL_W / 2, 1500, 0.28)  # quiet, in the part the apps cover
         for img, y in reel_header(hook_lines, parasha, credit):
             comp(self.base, Layer(img), REEL_W / 2, y)
         for y in (WIN_Y - 1, WIN_Y + WIN_H):

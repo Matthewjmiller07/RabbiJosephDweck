@@ -15,10 +15,8 @@ sys.path.insert(0, HERE)
 import produce  # noqa: E402
 from produce import SITE, clean_words, duration, log, pick_span, poster  # noqa: E402
 
-FULLS = [("epic", "Epic cut", "Opens cold on his strongest lines, then source verses, art and chapter titles on screen, and closer framing at key moments.", "-full-epic"),
-         ("classic", "Classic cut", "The usual series look: opening cards, the class straight through, closing card.", "-full")]
-REELS = [("expanded", "Expanded look", "The room continues above and below him (Descript AI), with the parasha name large at the top.", "-expanded"),
-         ("classic", "Classic look", "Navy background, with captions above him.", "")]
+FULLS = [("epic", "Epic cut", "Opens cold on his strongest lines, then the 30-second newsletter film, then the class with source verses, art and chapter titles on screen. The newsletter is on the closing card too.", "-full-epic")]
+REELS = [("classic", "Classic look", "Large captions under his picture, well clear of his face. The end card now includes the newsletter.", "")]  # key "classic": the look he approved
 
 
 def main():
@@ -68,6 +66,8 @@ def main():
     items.append({"id": iid + "thumbnail", "kind": "thumb", "title": f"{short}: {title}", "url": ts[0]["url"], "size": "2688×1520",
                   "note": cfg["thumb_note"], "versions": ts})
     for p in json.load(open(os.path.join(work, "picks.json"))):
+        if p.get("rejected"):  # turned down on /approve
+            continue
         a, b, inside = pick_span(words, p)
         vs = []
         for key, label, note, sfx in REELS:

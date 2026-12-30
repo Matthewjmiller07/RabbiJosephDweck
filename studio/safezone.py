@@ -9,7 +9,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
-import brand, prerelease, produce, versions  # noqa: E402
+import brand, prerelease, produce  # noqa: E402
 from PIL import Image  # noqa: E402
 from produce import caption_states, clean_words, pick_span  # noqa: E402
 
@@ -48,6 +48,8 @@ def main():
                 fails += 1
                 print("OUTSIDE", label, b)
     for p in json.load(open(os.path.join(work, "picks.json"))):
+        if p.get("rejected"):
+            continue
         def header(im):
             for layer, y in brand.reel_header(p["hook"], name, p.get("credit")):
                 im.alpha_composite(layer, ((brand.REEL_W - layer.width) // 2, int(y - layer.height / 2)))
@@ -55,15 +57,10 @@ def main():
         cap = brand.ReelChrome(p["hook"], p.get("credit"), name).cap
         ws = clean_words(pick_span(words, p)[2], p.get("fixes", []))
         for g in {tuple(s[2]) for s in caption_states(ws, 1e9)}:
-            def expanded(im, g=g):
-                t = Image.new("RGBA", (brand.REEL_W, 260), (0, 0, 0, 0))
-                brand.draw_caption(t, g, -1, 130, 54, brand.WHITE, 2 * (brand.SAFE_R - brand.REEL_W // 2))
-                im.alpha_composite(t, (0, versions.ECAP_Y - 130))
-            check(f"{p['id']} expanded caption {' '.join(g)!r}", expanded)
             check(f"{p['id']} classic caption {' '.join(g)!r}", lambda im, g=g: brand.draw_caption(im, g, -1, *cap))
     for label, card in (("end card", brand.ReelEndCard(parasha=name)),
                         ("pre-release end card", brand.ReelEndCard(cta=prerelease.CTA, coming=("The full Parasha class", "is out this Wednesday")))):
-        layers = [(card.seal, 360)] + card.head + [(card.cta, 755)] + [(t, 873 + i * 151) for i, t in enumerate(card.tiles)]
+        layers = [(card.seal, 360)] + card.head + [(card.cta, 755)] + [(t, brand.REEL_TILE_Y + i * brand.REEL_TILE_STEP) for i, t in enumerate(card.tiles)]
         check(label, lambda im: [im.alpha_composite(l.img, ((brand.REEL_W - l.w) // 2, int(y - l.h / 2))) for l, y in layers])
     print(f"{n} overlay states checked, {fails} outside the safe area")
     sys.exit(bool(fails))

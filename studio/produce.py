@@ -394,13 +394,13 @@ def build_full(src, work, out_dir, parasha, title):
 
 # ───────── 4 · reels ─────────
 def caption_states(ws, dur):
-    """[(t0, t1, words-in-group, active-index)] — phrases of up to 6 words, the spoken word in gold."""
+    """[(t0, t1, words-in-group, active-index)] — phrases of up to 6 words (and 34 letters, so two large lines hold them), the spoken word in gold."""
     groups, cur = [], []
     for i, w in enumerate(ws):
         cur.append(w)
         nxt = ws[i + 1] if i + 1 < len(ws) else None
         gap = (nxt["a"] - w["b"]) if nxt else 9
-        if len(cur) >= 6 or gap > 0.5 or (w["t"][-1:] in ".?!" and len(cur) >= 3) or nxt is None:
+        if len(cur) >= 6 or (nxt and len(" ".join(x["t"] for x in cur + [nxt])) > 34) or gap > 0.5 or (w["t"][-1:] in ".?!" and len(cur) >= 3) or nxt is None:
             groups.append(cur); cur = []
     states = []
     for gi, g in enumerate(groups):
@@ -459,7 +459,7 @@ def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=Fals
     mlen = min(M, total)
     mv = env([(0, 0.0), (1.0, UNDER_VOL), (sd - 0.8, UNDER_VOL), (sd + 0.4, CARD_VOL), (mlen - 1.3, CARD_VOL), (mlen, 0.0)])
     fc = (
-        f"[0:v]crop=1440:1080:{max(0, min(480, crop_x - 180))}:0,scale=1080:810:flags=lanczos,fps={brand.FPS},setsar=1[sq];"
+        f"[0:v]crop={brand.WIN_SRC}:{brand.WIN_SRC_H}:{max(0, min(1920 - brand.WIN_SRC, crop_x + 540 - brand.WIN_SRC // 2))}:0,scale={brand.REEL_W}:{brand.WIN_H}:flags=lanczos,fps={brand.FPS},setsar=1[sq];"
         f"color=c={NAVY_HEX}:s=1080x1920:r={brand.FPS}:d={sd:.3f}[base];"
         f"[base][sq]overlay=0:{brand.WIN_Y}:shortest=1[v0];"
         f"[1:v]fps={brand.FPS},format=rgba[ch];[v0][ch]overlay=0:0:shortest=1,format=yuv420p,setsar=1,settb=AVTB[v1];"
@@ -719,7 +719,7 @@ def build_description(src, words, work, parasha, title):
     text = (d["summary"].strip() + "\n\nChapters\n" + "\n".join(f"{mmss(t)} {name}" for t, name in chapters) +
             f"\n\nThe Parasha with Rabbi Dweck · Haftara Series · {par}\n"
             "Listen on Spotify: “The Parasha with Rabbi Dweck”\n"
-            "The app: RabbiJosephDweck.com/app\nMore from Rabbi Dweck: RabbiJosephDweck.com\n\n"
+            f"The app: RabbiJosephDweck.com/app\nThe weekly newsletter: https://{brand.NEWS_URL}\nMore from Rabbi Dweck: RabbiJosephDweck.com\n\n"
             f"#Torah #Haftara #Parasha #{tag} #Judaism #RabbiDweck")
     out = {"title": f"{title} | {parasha}", "description": text, "chapters": [{"t": round(t, 1), "title": n} for t, n in chapters]}
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)

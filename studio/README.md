@@ -14,10 +14,15 @@ Name the file `Haftarat <Parasha> <Year> - <Title>.mp4` (`<Title> _ Haftarat <Pa
   ducked about 16 seconds before the end, then rises over the closing card. You get a 1080p master for YouTube and a
   720p review copy for the approval page.
 - **Reels, 9:16:** the parasha's name (large, gold) and the hook stay at the top all the way through (with the author underneath when
-  the hook is a quote: `credit` in picks.json), captions run with the spoken word in gold, and nothing covers his face. All text, his face
+  the hook is a quote: `credit` in picks.json), large captions run under his picture with the spoken word in gold, and nothing covers his face. All text, his face
   and the end cards stay inside `brand.SAFE_*`: the strictest margins across Instagram, Facebook, YouTube Shorts and TikTok (288px top,
   672px bottom, 192px on the right where the buttons are). `safezone.py <video>` checks every caption and card; run it after layout changes. Music plays quietly, ducked under his voice.
   Each reel ends on a card sending viewers to the full class on YouTube, Spotify or the app.
+
+- **The newsletter:** `newsletter.py` is a 30-second film (the real newsletter gliding past, then a QR code) that plays in the epic cut between the
+  cold open and the title card. It's rendered once to `work/card-newsletter.mp4`; `newsletter.py page <newsletter.html>` refreshes the issue
+  it shows. The newsletter is also on both closing cards. The address in the videos, rabbijosephdweck.netlify.app/newsletter, is a redirect in
+  `public/_redirects`: never remove it, only change where it points.
 
 ## How the reels are picked
 `work/<slug>/picks.json`. If the file is missing, `claude -p` writes it using Rabbi Dweck's criteria: the point stated
@@ -54,14 +59,8 @@ An item in `approvals.json` can carry `versions` (first = default). `/approve` s
 version on screen** in `dweck_reel_picks.style`, and `poster.py` uses that version's `file` (and, for the full episode, that version's chapters:
 the description's `texts`).
 
-- `versions.py reels <video>`: each pick in both looks, classic (navy) and "expanded" (the room continues above and below him), no music.
-  The expanded look needs a plate from Descript, `work/<slug>/expand/<id>-expanded.mp4`:
-  1. `versions.py reels` writes the clean clip `expand/<id>-43.mp4`. Import it into a 1080×1920 Descript composition, set the layer to X 540, Y 1005, W 1080.
-  2. In the Descript app: Transform → Expand the Frame (Underlord and the MCP can't run it). It costs about 5 AI credits per second.
-     To halve that, speed the clip up 2× first; `expanded_reel` notices and slows the plate down again.
-  3. Export 1080p as the plate. Descript redraws him slightly, so the real footage always goes back on top, aligned automatically.
-  4. Check every moment his hands move: Descript invents hands. Fix with `patch` in picks.json (see `patch_plate`; use a piece expanded at normal
-     speed, or a hands-down moment) and `raise` (hides a stray fingertip at the seam).
+- `versions.py reels <video>`: each pick in the classic look, no music. A pick with `"rejected": true` is skipped. The "expanded" look (Descript
+  AI continuing the room around him) is **retired**: Rabbi Dweck turned it down on 2026-12-29, along with small captions close to his face.
 - `versions.py stills <video>` / `epic <video>`: the epic full cut, from `work/<slug>/epic.json` (cold open lines, chapters, source panels, closer framing; times in class seconds). Check the stills before the long render.
 - `prerelease.py <reel>`: the coming-Wednesday ending, for each no-music file.
 - `publish_versions.py <video>`: uploads and writes `approvals.json` from `work/<slug>/publish.json`; it doesn't commit.

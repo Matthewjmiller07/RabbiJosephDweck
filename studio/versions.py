@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Alternative versions of an episode's videos, offered next to the standard ones on /approve (one card, a version switcher).
 
-  Reels, "expanded" look: his real 4:3 picture, with the room continued above and below it by Descript's Expand the Frame (run in the
+  Reels, "expanded" look (RETIRED: Rabbi Dweck turned it down on 2026-12-29; `reels` now only makes the classic look): his real 4:3 picture, with the room continued above and below it by Descript's Expand the Frame (run in the
   Descript app; see README), the parasha's name large at the top and captions over his shirt. Everything is inside brand.SAFE_*. No music.
 
-  Full episode, "epic" cut: a cold open with his strongest lines, then the usual opening, the class with source panels, art,
+  Full episode, "epic" cut: a cold open with his strongest lines, the 30s newsletter film (newsletter.py), then the usual opening, the class with source panels, art,
   chapter titles and a closer second framing, and the closing card. What goes where is in work/<slug>/epic.json (times in class seconds).
 
     python3 versions.py reels <video> [id,id]
@@ -15,7 +15,7 @@ import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import brand, produce  # noqa: E402
+import brand, newsletter, produce  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 from produce import (CARD_VOL, DUCK, MUSIC, MUSIC_END, STEREO, UNDER_VOL, XF, XF_END, caption_states, clean_words, duration,  # noqa: E402
@@ -293,8 +293,16 @@ def chapter_tag(n, title):
     return im
 
 
+def bar_line(text):
+    """One line of the cold open: large, in the black bar under the picture, so it's nowhere near his face."""
+    line = brand.text_img(text, brand.fit_font(text, "Marcellus", 74, W - 140), brand.WHITE)
+    im = Image.new("RGBA", (W, 130), (0, 0, 0, 0))
+    im.paste(line, ((W - line.width) // 2, (130 - line.height) // 2))
+    return im
+
+
 def cold_line(text, band=False):
-    """One line of the cold open, large, low in the letterboxed frame. band: darken the picture behind it."""
+    """A line of his, large, low in the frame. band: darken the picture behind it."""
     im = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
     d, f = ImageDraw.Draw(im), brand.font("Marcellus", 64)
     lines = wrap(d, text, f, W - 420)
@@ -315,8 +323,14 @@ def epic_plan(src, work, parasha, title):
     cfg = json.load(open(os.path.join(work, "epic.json")))
     cards, td, T0, _, _ = produce.full_plan(src, work, parasha, title, W, H)
     cold = sum(b - a for a, b, _ in cfg["cold"])
-    P = cold + cfg.get("cold_tail", 0.6)     # title card starts here (after a breath of black)
-    T = P + T0                               # class starts
+    P = cold + cfg.get("cold_tail", 0.6)     # the newsletter film starts here (after a breath of black)
+    film = os.path.join(HERE, "work", "card-newsletter.mp4")  # the same for every episode; delete it to re-render
+    if not os.path.exists(film):
+        log("rendering the newsletter film…")
+        brand.render(newsletter.NewsletterFilm(W, H), film + ".tmp.mp4", W, H)
+        os.replace(film + ".tmp.mp4", film)
+    cards["news"] = (film, duration(film))
+    T = P + cards["news"][1] - XF + T0       # class starts
     C = T + duration(src) - XF_END
     return cfg, cards, td, cold, P, T, C, C + cards["closing"][1]
 
@@ -386,26 +400,27 @@ def build_epic(src, work, out_dir, parasha, title):
     cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
     for a, b, _ in cfg["cold"]:
         cmd += ["-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", src]
-    cmd += ["-i", cards["title"][0], "-i", cards["logo"][0], "-i", src, "-i", cards["closing"][0], "-i", audio]
-    n_in = k + 5
+    cmd += ["-i", cards["title"][0], "-i", cards["logo"][0], "-i", src, "-i", cards["closing"][0], "-i", audio, "-i", cards["news"][0]]
+    n_in = k + 6
     fc, at = "", 0.0
     for i, (a, b, text) in enumerate(cfg["cold"]):
         f = os.path.join(work, "epic", f"cold-{i}.png")
         os.makedirs(os.path.dirname(f), exist_ok=True)
-        cold_line(text, band=True).save(f)
+        bar_line(text).save(f)
         L = b - a
         cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{L:.3f}", "-i", f]
         fc += (f"[{i}:v]{base},{zoom if i % 2 else 'null'},eq=contrast=1.12:saturation=0.75:brightness=-0.05,pad={W}:{H + 120}:0:120:black,crop={W}:{H}:0:0,"  # down, so the bars don't clip his hair
                f"drawbox=0:0:{W}:130:black:fill,drawbox=0:{H - 130}:{W}:130:black:fill[cv{i}];"
-               f"[{n_in + i}:v]format=rgba,fade=t=in:st=0.15:d=0.4:alpha=1[ct{i}];[cv{i}][ct{i}]overlay=0:670:shortest=1,format=yuv420p,setpts=PTS-STARTPTS[cc{i}];")
+               f"[{n_in + i}:v]format=rgba,fade=t=in:st=0.15:d=0.4:alpha=1[ct{i}];[cv{i}][ct{i}]overlay=0:{H - 130}:shortest=1,format=yuv420p,setpts=PTS-STARTPTS[cc{i}];")
     fc += "".join(f"[cc{i}]" for i in range(k)) + (f"concat=n={k}:v=1:a=0,fade=t=in:st=0:d=0.8,fade=t=out:st={cold - 0.5:.3f}:d=0.5,"
            f"tpad=stop_mode=add:stop_duration={P - cold + XF:.3f}:color=black,settb=AVTB[co];")
     std = f"fps={FPS},setsar=1,format=yuv420p,settb=AVTB"
-    fc += f"[{k}:v]{std}[c0];[{k + 1}:v]{std}[c1];[{k + 3}:v]{std}[c3];"
+    fc += f"[{k}:v]{std}[c0];[{k + 1}:v]{std}[c1];[{k + 3}:v]{std}[c3];[{k + 5}:v]{std}[cn];"
+    N = P + cards["news"][1] - XF            # title card starts
     punch = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in cfg["closer"])
     fc += (f"[{k + 2}:v]{base},{grade},split[wide][z0];[z0]{zoom}[close];"
            f"[wide][close]overlay=0:0:enable='{punch}',format=yuv420p,settb=AVTB[talk];")
-    fc += (f"[co][c0]xfade=transition=fade:duration={XF}:offset={P:.3f}[x0];[x0][c1]xfade=transition=fade:duration={XF}:offset={P + td - XF:.3f}[x1];"
+    fc += (f"[co][cn]xfade=transition=fade:duration={XF}:offset={P:.3f}[xn];[xn][c0]xfade=transition=fade:duration={XF}:offset={N:.3f}[x0];[x0][c1]xfade=transition=fade:duration={XF}:offset={N + td - XF:.3f}[x1];"
            f"[x1][talk]xfade=transition=fade:duration={XF}:offset={T:.3f}[x2];[x2][c3]xfade=transition=fade:duration={XF_END}:offset={C:.3f}[l0];")
     lab, idx = "l0", n_in + k
     for j, (png, x, y, a, b) in enumerate(epic_sprites(cfg, work)):
@@ -446,9 +461,10 @@ def main():
         for p in json.load(open(os.path.join(work, "picks.json"))):
             if only and p["id"] not in only:
                 continue
+            if p.get("rejected"):
+                continue
             if not os.path.exists(os.path.join(out_dir, f"{slug}-reel-{p['id']}-nomusic.mp4")):
                 produce.build_reel(src, work, out_dir, slug, p, words, endcard, only_nomusic=True, parasha=brand.short_parasha(parasha))
-            expanded_reel(src, work, out_dir, slug, p, words, endcard, brand.short_parasha(parasha))
 
 
 if __name__ == "__main__":
