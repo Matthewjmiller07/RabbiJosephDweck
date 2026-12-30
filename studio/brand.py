@@ -399,10 +399,11 @@ REEL_W, REEL_H = 1080, 1920
 # Safe area: the strictest published margins across Instagram, Facebook, YouTube Shorts and TikTok (288 top, 672 bottom, 192 on the
 # right). Text and his face stay inside it. The right margin matters from about SIDE_Y down, where the apps stack their buttons.
 SAFE_T, SAFE_B, SAFE_L, SAFE_R, SIDE_Y = 288, 1248, 65, 888, 760
-# His picture: a band across the reel, cut from WIN_SRC source pixels of width, starting at the top of the source.
-WIN_Y, WIN_H, WIN_SRC = 612, 446, 1920
-WIN_SRC_H = round(WIN_H * WIN_SRC / REEL_W)
-CAP_Y, CAP_SIZE, CAP_W = 1169, 64, 2 * (SAFE_R - REEL_W // 2) - 8  # captions: large, on the navy below his picture, well clear of his face
+# The "tall" layout Rabbi Dweck picked (30 December 2026, studio/looks.py "B"): his picture runs from WIN_Y to the bottom edge,
+# scaled from the full height of the source so his head is never cut; header and captions sit on navy above it.
+WIN_Y = 560
+WIN_H = REEL_H - WIN_Y
+CAP_Y, CAP_SIZE, CAP_W = 478, 58, REEL_W - 190
 REEL_TILE_Y, REEL_TILE_STEP, REEL_TILE_H = 848, 114, 102  # links on the reel end card
 
 
@@ -413,16 +414,15 @@ def short_parasha(name):
 
 
 def reel_header(hook, parasha=None, credit=None):
-    """[(sprite, y)] for the top of a reel, from SAFE_T down to about y=590: series line, the parasha's name (large, gold), the hook."""
-    out = [(text_img("RABBI DWECK  ·  " + SUBSERIES, font("Lato-700", 24), WHITE, 0.26), 306)]
+    """[(sprite, y)] for the top of a reel, above the captions: series line, the parasha's name (large, gold), the hook."""
+    out = [(text_img("RABBI DWECK  ·  " + SUBSERIES, font("Lato-700", 22), WHITE, 0.26), 100)]
     if parasha:
-        out.append((text_img(parasha.upper(), fit_font(parasha.upper(), "Marcellus", 118, REEL_W - 200, 0.06), GOLD, 0.06), 384))
-    size, lh, y = (52, 60, 476) if credit else (60, 70, 488)
-    size = min(fit_font(ln, "Marcellus", size, REEL_W - 170).size for ln in hook[:2])  # both lines the same size
+        out.append((text_img(parasha.upper(), fit_font(parasha.upper(), "Marcellus", 96, REEL_W - 200, 0.06), GOLD, 0.06), 178))
+    size = min(fit_font(ln, "Marcellus", 52, REEL_W - 120).size for ln in hook[:2])  # both lines the same size
     for i, ln in enumerate(hook[:2]):
-        out.append((text_img(ln, font("Marcellus", size), WHITE, 0.01), y + i * lh))
+        out.append((text_img(ln, font("Marcellus", size), WHITE, 0.01), 272 + i * 62))
     if credit:
-        out.append((text_img("— " + credit.upper(), font("Lato-700", 25), WHITE, 0.18), y + 2 * lh - 12))
+        out.append((text_img("— " + credit.upper(), font("Lato-700", 22), WHITE, 0.18), 272 + len(hook[:2]) * 62 - 10))
     return out
 
 
@@ -452,17 +452,15 @@ def draw_caption(img, words, active, cy, size, color=CREAM, maxw=REEL_W - 190):
 
 
 class ReelChrome:
-    """Classic look: parasha, and hook on navy, his picture (which stays clear), then large captions under it. All inside the safe area.
+    """Tall look: parasha, hook and large captions on navy, then his picture (which stays clear) down to the bottom edge.
     Rabbi Dweck, December 2026: no small captions close to his face, and no AI-extended picture of him."""
 
     def __init__(self, hook_lines, credit=None, parasha=None):
         self.base = Backdrop(REEL_W, REEL_H, seed=21).frame(0.0, light=0.6)
         self.cap = (CAP_Y, CAP_SIZE, CREAM, CAP_W)
-        comp(self.base, Layer(seal_img(230)), REEL_W / 2, 1500, 0.28)  # quiet, in the part the apps cover
         for img, y in reel_header(hook_lines, parasha, credit):
             comp(self.base, Layer(img), REEL_W / 2, y)
-        for y in (WIN_Y - 1, WIN_Y + WIN_H):
-            comp(self.base, Layer(rule_img(REEL_W, GOLD, 2)), REEL_W / 2, y + 1, 0.9)
+        comp(self.base, Layer(rule_img(REEL_W, GOLD, 2)), REEL_W / 2, WIN_Y, 0.9)
 
     def frame(self, words=None, active=-1):
         """RGBA chrome with a transparent window; captions = list of words, active word in gold."""

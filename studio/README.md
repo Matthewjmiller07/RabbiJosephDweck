@@ -59,7 +59,7 @@ An item in `approvals.json` can carry `versions` (first = default). `/approve` s
 version on screen** in `dweck_reel_picks.style`, and `poster.py` uses that version's `file` (and, for the full episode, that version's chapters:
 the description's `texts`).
 
-- `versions.py reels <video>`: each pick in the classic look, no music. A pick with `"rejected": true` is skipped. The "expanded" look (Descript
+- `versions.py reels <video>`: each pick in the "tall" look (his picture down to the bottom edge; Rabbi Dweck picked it, 2026-12-30), no music. A pick with `"rejected": true` is skipped. The "expanded" look (Descript
   AI continuing the room around him) is **retired**: Rabbi Dweck turned it down on 2026-12-29, along with small captions close to his face.
 - `versions.py stills <video>` / `epic <video>`: the epic full cut, from `work/<slug>/epic.json` (cold open lines, chapters, source panels, closer framing; times in class seconds). Check the stills before the long render.
 - `prerelease.py <reel>`: the coming-Wednesday ending, for each no-music file.

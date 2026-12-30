@@ -52,6 +52,15 @@ def version_of(item):
     return next((v for v in vs if v["key"] == style), vs[0])
 
 
+def fetched(path, url):
+    """A reel rendered away from this computer (e.g. the "tall" Shemot reels) is only on the approval page: bring it down."""
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        subprocess.run(["curl", "-sS", "-f", "-L", "-o", path + ".part", url], check=True)
+        os.replace(path + ".part", path)
+    return path
+
+
 def files_for(ep, item):
     d = os.path.join(FINAL, f"{ep['parasha']} - {ep['title']}")
     slug = ep["slug"]
@@ -64,8 +73,9 @@ def files_for(ep, item):
         if t and version_of(t):
             thumb = version_of(t)["file"]
         return {"video": os.path.join(d, video), "thumbnail": os.path.join(d, thumb)}
-    if version_of(item):
-        return {"video": os.path.join(d, version_of(item)["file"])}
+    v = version_of(item)
+    if v:
+        return {"video": fetched(os.path.join(d, v["file"]), v["url"])}
     rid = item["id"].split(":")[-1]
     nm = os.path.join(d, f"{slug}-reel-{rid}-nomusic.mp4")  # Rabbi Dweck: no music on reels
     return {"video": nm if os.path.exists(nm) else os.path.join(d, f"{slug}-reel-{rid}.mp4")}

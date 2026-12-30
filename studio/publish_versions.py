@@ -16,7 +16,7 @@ import produce  # noqa: E402
 from produce import SITE, clean_words, duration, log, pick_span, poster  # noqa: E402
 
 FULLS = [("epic", "Epic cut", "Opens cold on his strongest lines, then the 30-second newsletter film, then the class with source verses, art and chapter titles on screen. The newsletter is on the closing card too.", "-full-epic")]
-REELS = [("classic", "Classic look", "Large captions under his picture, well clear of his face. The end card now includes the newsletter.", "")]  # key "classic": the look he approved
+REELS = [("tall", "Tall", "His picture runs to the bottom of the screen, with large captions above him.", "")]  # the layout he picked on /approve
 
 
 def main():

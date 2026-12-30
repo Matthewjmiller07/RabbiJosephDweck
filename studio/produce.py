@@ -459,7 +459,7 @@ def build_reel(src, work, out_dir, slug, pick, words, endcard, only_nomusic=Fals
     mlen = min(M, total)
     mv = env([(0, 0.0), (1.0, UNDER_VOL), (sd - 0.8, UNDER_VOL), (sd + 0.4, CARD_VOL), (mlen - 1.3, CARD_VOL), (mlen, 0.0)])
     fc = (
-        f"[0:v]crop={brand.WIN_SRC}:{brand.WIN_SRC_H}:{max(0, min(1920 - brand.WIN_SRC, crop_x + 540 - brand.WIN_SRC // 2))}:0,scale={brand.REEL_W}:{brand.WIN_H}:flags=lanczos,fps={brand.FPS},setsar=1[sq];"
+        f"[0:v]scale=-2:{brand.WIN_H}:flags=lanczos,crop={brand.REEL_W}:{brand.WIN_H}:'max(0,min(iw-ow,{crop_x + 540}*iw/1920-ow/2))':0,fps={brand.FPS},setsar=1[sq];"
         f"color=c={NAVY_HEX}:s=1080x1920:r={brand.FPS}:d={sd:.3f}[base];"
         f"[base][sq]overlay=0:{brand.WIN_Y}:shortest=1[v0];"
         f"[1:v]fps={brand.FPS},format=rgba[ch];[v0][ch]overlay=0:0:shortest=1,format=yuv420p,setsar=1,settb=AVTB[v1];"
